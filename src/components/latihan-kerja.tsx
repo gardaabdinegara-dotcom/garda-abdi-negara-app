@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { DURASI_LABEL, DURASI_LATIHAN, hitungHasil, JENIS_INFO, type DurasiLatihan, type JenisLatihan } from "@/lib/core/latihan";
 import {
   buatKiriman,
+  deretPanjang,
   HURUF,
   idOperasi,
   isCermat,
@@ -25,6 +26,7 @@ import {
   type KirimanLatihan,
   type Sesi,
 } from "@/lib/core/latihan-soal";
+import { BangunDatar, KunciBangun, NAMA_BANGUN } from "./bangun-datar";
 import { Icon } from "./icon";
 import { IKON_LATIHAN, LatihanHasil, type DataHasil } from "./latihan-hasil";
 import { kirimLatihan, simpanTertunda } from "./latihan-tertunda";
@@ -33,16 +35,16 @@ import { useUjiSiswaId } from "./uji-siswa-context";
 /** Simbol ditampilkan sebagai teks (bukan emoji berwarna) agar sama di semua HP. */
 const tampil = (x: string) => (/^[0-9]$/.test(x) ? x : `${x}︎`);
 
-const KUNCI_SUARA = "rg-latihan-suara";
+export const KUNCI_SUARA = "rg-latihan-suara";
 
 // ---------------------------------------------------------------- Aba-aba: bunyi, suara, getar
 
-interface Aba {
+export interface Aba {
   ctx: AudioContext | null;
   suara: boolean;
 }
 
-function buatAudio(): AudioContext | null {
+export function buatAudio(): AudioContext | null {
   try {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     return Ctor ? new Ctor() : null;
@@ -51,7 +53,7 @@ function buatAudio(): AudioContext | null {
   }
 }
 
-function bunyi(ctx: AudioContext | null, freq: number, dur: number, vol = 0.06) {
+export function bunyi(ctx: AudioContext | null, freq: number, dur: number, vol = 0.06) {
   if (!ctx) return;
   try {
     if (ctx.state === "suspended") void ctx.resume();
@@ -70,7 +72,7 @@ function bunyi(ctx: AudioContext | null, freq: number, dur: number, vol = 0.06) 
   }
 }
 
-function ucap(kata: string) {
+export function ucap(kata: string) {
   try {
     const synth = window.speechSynthesis;
     if (!synth) return;
@@ -84,7 +86,7 @@ function ucap(kata: string) {
   }
 }
 
-const KATA_PINDAH: Record<JenisLatihan, string> = { kraepelin: "Pindah", pauli: "Garis", angka: "Kolom baru", simbol: "Kolom baru" };
+const KATA_PINDAH: Record<JenisLatihan, string> = { kraepelin: "Pindah", pauli: "Garis", bangun: "Garis", angka: "Kolom baru", simbol: "Kolom baru", sudoku: "Soal baru" };
 
 // ---------------------------------------------------------------- Petunjuk
 
@@ -101,6 +103,12 @@ const CARA: Record<JenisLatihan, string[]> = {
     "Setiap interval terdengar aba-aba \"Garis\" dan garis oranye ditarik di posisimu. Terus lanjutkan.",
     "Jawaban tidak bisa dihapus. Jaga ritme dari awal sampai akhir.",
   ],
+  bangun: [
+    "Sama seperti Pauli: satu deret panjang dikerjakan dari atas ke bawah.",
+    "Setiap bangun datar punya nilai sesuai kunci. Ubah dua bentuk yang disorot menjadi angka, jumlahkan, lalu ketuk angka terakhir hasilnya.",
+    "Kunci tetap tampil di atas layar selama latihan.",
+    "Setiap interval terdengar aba-aba \"Garis\". Jawaban tidak bisa dihapus.",
+  ],
   angka: [
     "Lima angka kunci berlabel A sampai E tampil di atas.",
     "Setiap soal menampilkan empat dari lima angka itu dalam urutan acak.",
@@ -112,6 +120,10 @@ const CARA: Record<JenisLatihan, string[]> = {
     "Setiap soal menampilkan empat dari lima simbol itu dalam urutan acak.",
     "Ketuk huruf simbol yang hilang. Soal berikutnya langsung muncul.",
     "Kunci berganti setiap kolom.",
+  ],
+  sudoku: [
+    "Isi semua kotak kosong. Setiap baris, kolom, dan kotak 3×3 berisi 1 sampai 9 (atau A sampai I) tepat satu kali.",
+    "Ketuk kotak, lalu ketuk angka atau huruf. Isian boleh dihapus dan diganti selama waktu berjalan.",
   ],
 };
 
@@ -143,6 +155,16 @@ function Contoh({ jenis }: { jenis: JenisLatihan }) {
       </p>
     );
   }
+  if (jenis === "bangun") {
+    return (
+      <>
+        <KunciBangun besar />
+        <p className="lt-sub bd-contoh">
+          Dari atas: <BangunDatar nilai={7} /> + <BangunDatar nilai={2} /> = 7 + 2 = <b>9</b>, ketuk <b>9</b>. Lalu <BangunDatar nilai={2} /> + <BangunDatar nilai={8} /> = 2 + 8 = 1<b>0</b>, ketuk <b>0</b>.
+        </p>
+      </>
+    );
+  }
   const v = jenis === "angka" ? ["3", "8", "1", "6", "9"] : ["★", "◆", "♣", "▲", "●"];
   return (
     <>
@@ -160,6 +182,43 @@ const IkonX = () => (
   </svg>
 );
 
+// ---------------------------------------------------------------- Penjaga layar selama latihan
+
+/** Tanya dulu sebelum halaman ditutup, dan jaga layar tetap menyala (bila didukung) selama latihan berjalan. */
+export function useJagaLatihan() {
+  useEffect(() => {
+    const tahan = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", tahan);
+    return () => window.removeEventListener("beforeunload", tahan);
+  }, []);
+
+  useEffect(() => {
+    let lock: { release(): Promise<void> } | null = null;
+    let batal = false;
+    const nav = navigator as Navigator & { wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> } };
+    const minta = () => {
+      if (document.visibilityState !== "visible") return;
+      nav.wakeLock?.request("screen").then(
+        (l) => {
+          if (batal) void l.release().catch(() => undefined);
+          else lock = l;
+        },
+        () => undefined,
+      );
+    };
+    minta();
+    document.addEventListener("visibilitychange", minta);
+    return () => {
+      batal = true;
+      document.removeEventListener("visibilitychange", minta);
+      void lock?.release().catch(() => undefined);
+    };
+  }, []);
+}
+
 // ---------------------------------------------------------------- Mesin latihan
 
 interface Mulai {
@@ -171,8 +230,10 @@ interface Mulai {
   mulai: string;
 }
 
-function Baris({ r }: { r: BarisDeret }) {
-  if (r.tipe === "angka") return <li className={`kj-d is-${r.posisi}${r.dekat ? " is-dekat" : ""}`}>{r.nilai ?? ""}</li>;
+function Baris({ r, bentuk }: { r: BarisDeret; bentuk: boolean }) {
+  if (r.tipe === "angka") {
+    return <li className={`kj-d is-${r.posisi}${r.dekat ? " is-dekat" : ""}`}>{r.nilai === null ? "" : bentuk ? <BangunDatar nilai={r.nilai} /> : r.nilai}</li>;
+  }
   if (r.isi === "slot")
     return (
       <li className="kj-s is-slot">
@@ -281,46 +342,15 @@ function Mesin({ awal, coba, aba, onSelesai }: { awal: Mulai; coba: boolean; aba
     };
   }, []);
 
-  // Tanya dulu sebelum menutup atau memuat ulang halaman di tengah latihan.
-  useEffect(() => {
-    const tahan = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", tahan);
-    return () => window.removeEventListener("beforeunload", tahan);
-  }, []);
-
-  // Layar dijaga tetap menyala selama latihan (bila didukung).
-  useEffect(() => {
-    let lock: { release(): Promise<void> } | null = null;
-    let batal = false;
-    const nav = navigator as Navigator & { wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> } };
-    const minta = () => {
-      if (document.visibilityState !== "visible") return;
-      nav.wakeLock?.request("screen").then(
-        (l) => {
-          if (batal) void l.release().catch(() => undefined);
-          else lock = l;
-        },
-        () => undefined,
-      );
-    };
-    minta();
-    document.addEventListener("visibilitychange", minta);
-    return () => {
-      batal = true;
-      document.removeEventListener("visibilitychange", minta);
-      void lock?.release().catch(() => undefined);
-    };
-  }, []);
+  // Tanya dulu sebelum menutup halaman, dan jaga layar tetap menyala selama latihan.
+  useJagaLatihan();
 
   const jawab = useCallback(
     (nilai: number) => {
       const r = langkah();
       if (!r) return;
       // Bila kolom baru saja berganti, pasangan/soal yang diketuk sudah tidak tampil: ketukan diabaikan.
-      if (r.pindah && ref.current.jenis !== "pauli") return;
+      if (r.pindah && !deretPanjang(ref.current.jenis)) return;
       ganti(jawabSesi(ref.current, nilai, Math.random));
     },
     [ganti, langkah],
@@ -358,9 +388,10 @@ function Mesin({ awal, coba, aba, onSelesai }: { awal: Mulai; coba: boolean; aba
   const sisa = sisaWaktu(sesi, lewatMs);
   const total = totalMs(sesi);
   const naik = jenis === "kraepelin";
+  const bentuk = jenis === "bangun";
 
   return (
-    <div className={`kj-run kj-run-${isCermat(jenis) ? "cermat" : "deret"}`}>
+    <div className={`kj-run kj-run-${isCermat(jenis) ? "cermat" : bentuk ? "bangun" : "deret"}`}>
       <header className="kj-top">
         <button type="button" className="kj-akhiri" onClick={akhiri}>
           <IkonX />
@@ -389,17 +420,25 @@ function Mesin({ awal, coba, aba, onSelesai }: { awal: Mulai; coba: boolean; aba
 
       {sesi.deret ? (
         <>
+          {bentuk ? (
+            <div className="kj-kunci-wrap">
+              <p className="kj-kunci-t">Kunci</p>
+              <KunciBangun />
+            </div>
+          ) : null}
           <div className="kj-kertas">
             <ol className="kj-strip" aria-hidden="true">
               {jendelaDeret(sesi.deret, naik ? "naik" : "turun", sesi.garis).map((r, i) => (
-                <Baris key={i} r={r} />
+                <Baris key={i} r={r} bentuk={bentuk} />
               ))}
             </ol>
             <p className="kj-arah" aria-hidden="true">
               {naik ? "▲ Dari bawah ke atas" : "▼ Dari atas ke bawah"}
             </p>
             <p className="sr-only" aria-live="polite">
-              {sesi.deret.angka[sesi.deret.jawab.length]} tambah {sesi.deret.angka[sesi.deret.jawab.length + 1]}
+              {bentuk
+                ? `${NAMA_BANGUN[sesi.deret.angka[sesi.deret.jawab.length]!]} tambah ${NAMA_BANGUN[sesi.deret.angka[sesi.deret.jawab.length + 1]!]}`
+                : `${sesi.deret.angka[sesi.deret.jawab.length]} tambah ${sesi.deret.angka[sesi.deret.jawab.length + 1]}`}
             </p>
           </div>
           <div className="kj-pad" role="group" aria-label="Keypad jawaban">
@@ -449,7 +488,86 @@ function Mesin({ awal, coba, aba, onSelesai }: { awal: Mulai; coba: boolean; aba
 
 // ---------------------------------------------------------------- Layar utama: persiapan, mesin, hasil
 
-type Simpan = { status: "coba" } | { status: "menyimpan" } | { status: "tersimpan"; alamat: string } | { status: "gagal"; pesan: string };
+export type Simpan = { status: "coba" } | { status: "menyimpan" } | { status: "tersimpan"; alamat: string } | { status: "gagal"; pesan: string };
+
+/** Keterangan penyimpanan hasil di layar hasil (dipakai juga oleh Sudoku). */
+export function StatusSimpan({ simpan, bisaKirim, uji, onKirim }: { simpan: Simpan; bisaKirim: boolean; uji: boolean; onKirim: () => void }) {
+  if (simpan.status === "coba") return <p className="notice notice-warning">Tidak disimpan (mode coba).</p>;
+  if (simpan.status === "menyimpan") {
+    return (
+      <p className="notice notice-info" role="status">
+        Menyimpan hasil…
+      </p>
+    );
+  }
+  if (simpan.status === "tersimpan") {
+    return (
+      <p className="notice notice-success" role="status">
+        Hasil tersimpan. Membuka halaman hasil… <Link href={simpan.alamat}>Buka hasil</Link>
+      </p>
+    );
+  }
+  return (
+    <div className="notice notice-danger kj-gagal" role="alert">
+      <p>
+        <b>Hasil belum tersimpan.</b> {simpan.pesan}
+      </p>
+      <p>{uji ? "Kirim ulang dari tab ini selama sesi uji masih aktif." : "Hasil ini disimpan sementara di HP ini dan bisa dikirim lagi nanti dari menu Latihan."}</p>
+      {bisaKirim ? (
+        <button type="button" className="btn btn-sm" onClick={onKirim}>
+          Simpan ulang
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Tombol di bawah hasil: coba lagi (mode coba), simpan ulang (gagal), atau kembali ke menu. */
+export function AksiHasil({
+  coba,
+  simpan,
+  bisaKirim,
+  kembali,
+  onUlang,
+  onKirim,
+}: {
+  coba: boolean;
+  simpan: Simpan;
+  bisaKirim: boolean;
+  kembali: string;
+  onUlang: () => void;
+  onKirim: () => void;
+}) {
+  if (coba) {
+    return (
+      <>
+        <button type="button" className="btn" onClick={onUlang}>
+          Coba lagi
+        </button>
+        <Link className="btn btn-secondary" href={kembali}>
+          Menu mode coba
+        </Link>
+      </>
+    );
+  }
+  if (simpan.status === "gagal" && bisaKirim) {
+    return (
+      <>
+        <button type="button" className="btn" onClick={onKirim}>
+          Simpan ulang
+        </button>
+        <Link className="btn btn-secondary" href={kembali}>
+          Menu latihan
+        </Link>
+      </>
+    );
+  }
+  return (
+    <Link className="btn btn-secondary" href={kembali}>
+      Menu latihan
+    </Link>
+  );
+}
 
 export function KerjakanLatihan({
   jenis,
@@ -578,53 +696,11 @@ export function KerjakanLatihan({
 
   if (fase === "hasil" && hasil) {
     const k = hasil.kiriman;
-    const status =
-      simpan.status === "coba" ? (
-        <p className="notice notice-warning">Tidak disimpan (mode coba).</p>
-      ) : simpan.status === "menyimpan" ? (
-        <p className="notice notice-info" role="status">
-          Menyimpan hasil…
-        </p>
-      ) : simpan.status === "tersimpan" ? (
-        <p className="notice notice-success" role="status">
-          Hasil tersimpan. Membuka halaman hasil… <Link href={simpan.alamat}>Buka hasil</Link>
-        </p>
-      ) : (
-        <div className="notice notice-danger kj-gagal" role="alert">
-          <p>
-            <b>Hasil belum tersimpan.</b> {simpan.pesan}
-          </p>
-          <p>{testId ? "Kirim ulang dari tab ini selama sesi uji masih aktif." : "Hasil ini disimpan sementara di HP ini dan bisa dikirim lagi nanti dari menu Latihan."}</p>
-          {k ? (
-            <button type="button" className="btn btn-sm" onClick={() => kirim(k)}>
-              Simpan ulang
-            </button>
-          ) : null}
-        </div>
-      );
-    const aksi = coba ? (
-      <>
-        <button type="button" className="btn" onClick={() => setFase("siap")}>
-          Coba lagi
-        </button>
-        <Link className="btn btn-secondary" href={kembali}>
-          Menu mode coba
-        </Link>
-      </>
-    ) : simpan.status === "gagal" && k ? (
-      <>
-        <button type="button" className="btn" onClick={() => kirim(k)}>
-          Simpan ulang
-        </button>
-        <Link className="btn btn-secondary" href={kembali}>
-          Menu latihan
-        </Link>
-      </>
-    ) : (
-      <Link className="btn btn-secondary" href={kembali}>
-        Menu latihan
-      </Link>
-    );
+    const kirimUlang = () => {
+      if (k) kirim(k);
+    };
+    const status = <StatusSimpan simpan={simpan} bisaKirim={Boolean(k)} uji={Boolean(testId)} onKirim={kirimUlang} />;
+    const aksi = <AksiHasil coba={coba} simpan={simpan} bisaKirim={Boolean(k)} kembali={kembali} onUlang={() => setFase("siap")} onKirim={kirimUlang} />;
     return (
       <div className="kj-layar">
         {modeBanner}

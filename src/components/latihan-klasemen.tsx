@@ -26,7 +26,7 @@ export const tabKlasemen = (v: unknown): TabKlasemen => ((JENIS_LATIHAN as reado
 
 const satuDesimal = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const d1 = (v: number) => satuDesimal.format(v);
-const pendek: Record<JenisLatihan, string> = { kraepelin: "Kraepelin", pauli: "Pauli", angka: "Angka", simbol: "Simbol" };
+const pendek: Record<JenisLatihan, string> = { kraepelin: "Kraepelin", pauli: "Pauli", bangun: "Bangun", angka: "Angka", simbol: "Simbol", sudoku: "Sudoku" };
 const hrefTab = (tab: TabKlasemen) => (tab === "umum" ? "/latihan/klasemen" : `/latihan/klasemen?jenis=${tab}`);
 const IKON_LENCANA: Record<KodeLencana, IconName> = {
   juara_jenis: "trophy",
@@ -275,7 +275,7 @@ function PapanUmum({ data, id }: { data: DataKlasemen; id: string | null }) {
     <section className="card kl-board" aria-labelledby="kl-papan-h">
       <div className="kl-board-head">
         <h2 id="kl-papan-h">Klasemen umum</h2>
-        <span>Jumlah poin 4 jenis</span>
+        <span>Jumlah poin {JENIS_LATIHAN.length} jenis</span>
       </div>
       {sekarang.umum.length === 0 ? (
         <Empty title="Belum ada yang dapat poin">Poin didapat dari 8 besar tiap jenis. Setiap jenis butuh {MIN_LATIHAN} latihan Standar minggu ini.</Empty>
@@ -500,7 +500,7 @@ function CaraHitung({ zona }: { zona: string }) {
             Nilai tiap jenis = <b>rata-rata 3 skor terbaik</b> minggu itu. Minimal {MIN_LATIHAN} latihan untuk masuk klasemen.
           </li>
           <li>
-            Peringkat 1 sampai {POIN_PERINGKAT.length} tiap jenis mendapat <b>{POIN_PERINGKAT.join(", ")} poin</b>. Klasemen umum menjumlah poin keempat jenis.
+            Peringkat 1 sampai {POIN_PERINGKAT.length} tiap jenis mendapat <b>{POIN_PERINGKAT.join(", ")} poin</b>. Klasemen umum menjumlah poin semua jenis.
           </li>
           <li>Bila sama: di klasemen jenis, skor tunggal terbaik lalu yang lebih dulu mencapainya; di klasemen umum, rata-rata nilai jenis yang lebih tinggi.</li>
           <li>

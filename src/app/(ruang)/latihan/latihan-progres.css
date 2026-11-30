@@ -662,8 +662,14 @@ meter.lp-bar.is-awal::-moz-meter-bar {
 
 .lp-jenis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+}
+
+@media (min-width: 600px) {
+  .lp-jenis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .lp-jenis a {

@@ -6,7 +6,7 @@ import { requireActor } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Coba latihan" };
 
-/** Owner/admin mencoba keempat latihan seperti siswa. Hasilnya tidak disimpan. */
+/** Owner/admin mencoba semua jenis latihan seperti siswa. Hasilnya tidak disimpan. */
 export default async function CobaLatihanPage() {
   const actor = await requireActor();
   if (!canSeeAllLatihan(actor)) notFound();

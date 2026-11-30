@@ -295,12 +295,12 @@ export const LENCANA_INFO: Record<KodeLencana, { judul: string; ket: string }> =
   juara_jenis: { judul: "Juara jenis", ket: "Peringkat 1 satu jenis saat minggu ditutup" },
   rekor_pribadi: { judul: "Rekor pribadi", ket: "Skor Standar tertinggi baru di satu jenis" },
   naik_tingkat: { judul: "Naik tingkat", ket: "Tingkat satu jenis naik" },
-  lengkap_4: { judul: "Lengkap 4 jenis", ket: "Keempat jenis dalam satu minggu" },
+  lengkap_4: { judul: "Lengkap semua jenis", ket: `Semua ${JENIS_LATIHAN.length} jenis latihan dalam satu minggu` },
   stabil: { judul: "Stabil", ket: "Stabilitas 90 ke atas di 3 latihan Standar" },
   tahan_uji: { judul: "Tahan uji", ket: "Kraepelin Seperti tes asli dengan skor 75 ke atas" },
   beruntun_7: { judul: "7 hari beruntun", ket: "Latihan 7 hari berturut-turut" },
   podium_umum: { judul: "Podium umum", ket: "3 besar klasemen umum saat minggu ditutup" },
-  emas_semua: { judul: "Emas semua", ket: "Tingkat Emas di keempat jenis sekaligus" },
+  emas_semua: { judul: "Emas semua", ket: "Tingkat Emas di semua jenis sekaligus" },
   juara_umum: { judul: "Juara umum", ket: "Peringkat 1 klasemen umum saat minggu ditutup" },
 };
 export const URUT_LENCANA = Object.keys(LENCANA_INFO) as KodeLencana[];
@@ -377,7 +377,7 @@ export function lencanaSiswa(input: {
   });
 
   // Naik tingkat dan Emas semua: tingkat dihitung ulang setiap kali ada latihan Standar baru.
-  const sebelum: Record<JenisLatihan, number | null> = { kraepelin: null, pauli: null, angka: null, simbol: null };
+  const sebelum = Object.fromEntries(JENIS_LATIHAN.map((j) => [j, null])) as Record<JenisLatihan, number | null>;
   let naik: { jenis: JenisLatihan; tingkat: number; tanggal: string } | null = null;
   let emasSemua: string | null = null;
   for (let i = 0; i < std.length; i++) {
@@ -402,11 +402,11 @@ export function lencanaSiswa(input: {
   const emasKini = JENIS_LATIHAN.filter((j) => tingkatKini[j].tingkat === EMAS).length;
   hasil.set("emas_semua", {
     dapat: emasSemua !== null,
-    catatan: emasSemua ? tanggalSingkat(emasSemua) : `${emasKini} dari 4 jenis sudah Emas`,
+    catatan: emasSemua ? tanggalSingkat(emasSemua) : `${emasKini} dari ${JENIS_LATIHAN.length} jenis sudah Emas`,
     progres: emasSemua ? null : { nilai: emasKini, target: JENIS_LATIHAN.length },
   });
 
-  // Lengkap 4 jenis: semua durasi dihitung.
+  // Lengkap semua jenis: semua durasi dihitung.
   const perMinggu = new Map<string, Set<JenisLatihan>>();
   for (const l of semua) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(l.tanggal)) continue;
@@ -418,7 +418,7 @@ export function lencanaSiswa(input: {
   const lengkapTerakhir = mingguLengkap.at(-1);
   hasil.set("lengkap_4", {
     dapat: lengkapTerakhir !== undefined,
-    catatan: lengkapTerakhir ? rentangMinggu(lengkapTerakhir, geserTanggal(lengkapTerakhir, 6)) : `Minggu ini ${jenisMingguIni} dari 4 jenis`,
+    catatan: lengkapTerakhir ? rentangMinggu(lengkapTerakhir, geserTanggal(lengkapTerakhir, 6)) : `Minggu ini ${jenisMingguIni} dari ${JENIS_LATIHAN.length} jenis`,
     progres: lengkapTerakhir ? null : { nilai: jenisMingguIni, target: JENIS_LATIHAN.length },
   });
 

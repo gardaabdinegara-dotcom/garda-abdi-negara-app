@@ -34,8 +34,13 @@ const samaUrutan = (a: readonly unknown[], b: readonly unknown[]) => a.length ==
 
 // ---------------------------------------------------------------- Deret angka (Kraepelin & Pauli)
 
-/** Angka 1 sampai 9, seperti lembar Kraepelin/Pauli kertas. */
-export const angkaDeret = (acak: Acak) => 1 + ambil(acak, 9);
+/** Angka 1 sampai 9, seperti lembar Kraepelin/Pauli kertas. Pauli bangun datar memakai nilai 1 sampai 10. */
+export const angkaDeret = (acak: Acak, sampai = 9) => 1 + ambil(acak, sampai);
+
+/** Pauli dan Pauli bangun datar: satu deret panjang dari atas ke bawah, dengan garis tiap interval. */
+export const deretPanjang = (jenis: JenisLatihan) => jenis === "pauli" || jenis === "bangun";
+/** Nilai tertinggi di deret: bangun datar bernomor 1 sampai 10 sesuai kunci. */
+export const sampaiDeret = (jenis: JenisLatihan) => (jenis === "bangun" ? 10 : 9);
 
 /** Banyak angka yang sudah tersedia di depan pasangan aktif (dibuat terus, jadi deret tidak pernah habis). */
 export const DEPAN = 3;
@@ -48,10 +53,13 @@ export interface Deret {
   angka: number[];
   /** Jawaban yang sudah diketuk; jawaban ke-i untuk pasangan angka[i] dan angka[i + 1]. */
   jawab: number[];
+  /** Nilai tertinggi (bawaan 9; Pauli bangun datar 10). */
+  sampai?: number;
 }
 
-export function deretBaru(acak: Acak): Deret {
-  return { angka: Array.from({ length: 2 + DEPAN }, () => angkaDeret(acak)), jawab: [] };
+export function deretBaru(acak: Acak, sampai = 9): Deret {
+  const angka = Array.from({ length: 2 + DEPAN }, () => angkaDeret(acak, sampai));
+  return sampai === 9 ? { angka, jawab: [] } : { angka, jawab: [], sampai };
 }
 
 /** Kunci pasangan yang sedang dikerjakan: angka terakhir dari jumlah dua angka. */
@@ -64,8 +72,8 @@ export function jawabDeret(d: Deret, nilai: number, acak: Acak): { deret: Deret;
   const benar = nilai === kunciDeret(d);
   const jawab = [...d.jawab, nilai];
   const angka = [...d.angka];
-  while (angka.length < jawab.length + 2 + DEPAN) angka.push(angkaDeret(acak));
-  return { deret: { angka, jawab }, benar };
+  while (angka.length < jawab.length + 2 + DEPAN) angka.push(angkaDeret(acak, d.sampai ?? 9));
+  return { deret: d.sampai ? { angka, jawab, sampai: d.sampai } : { angka, jawab }, benar };
 }
 
 /**
@@ -166,7 +174,7 @@ function isiBagian(s: Sesi, acak: Acak): Pick<Sesi, "deret" | "kunci" | "soal" |
     const kunci = kunciBaru(s.jenis, acak, s.kunci ?? undefined);
     return { deret: null, kunci, soal: soalBaru(kunci, acak), nomor: 1 };
   }
-  return { deret: s.jenis === "pauli" && s.deret ? s.deret : deretBaru(acak), kunci: null, soal: null, nomor: 0 };
+  return { deret: deretPanjang(s.jenis) && s.deret ? s.deret : deretBaru(acak, sampaiDeret(s.jenis)), kunci: null, soal: null, nomor: 0 };
 }
 
 export function sesiBaru(jenis: JenisLatihan, durasi: DurasiLatihan, acak: Acak): Sesi {
@@ -203,7 +211,7 @@ export function majuWaktu(s: Sesi, lewatMs: number, acak: Acak): { sesi: Sesi; p
   if (target > s.bagian) {
     const seri = [...s.seri];
     while (seri.length < target + 1) seri.push({ benar: 0, jawab: 0 });
-    const garis = s.jenis === "pauli" && s.deret && !s.garis.includes(s.deret.jawab.length) ? [...s.garis, s.deret.jawab.length] : s.garis;
+    const garis = deretPanjang(s.jenis) && s.deret && !s.garis.includes(s.deret.jawab.length) ? [...s.garis, s.deret.jawab.length] : s.garis;
     next = { ...s, bagian: target, seri, garis };
     next = { ...next, ...isiBagian(next, acak) };
   }
@@ -273,6 +281,12 @@ export const KUNCI_TERTUNDA = "rg-latihan-tertunda";
 /** Paling banyak hasil tertunda yang disimpan di satu HP. */
 export const BATAS_TERTUNDA = 10;
 
+/** Sudoku: soal dan isian akhir tiap soal (81 angka, 0 = kosong), untuk dinilai ulang di server. */
+export interface KirimanSudoku {
+  huruf: boolean;
+  soal: { soal: string; isian: string }[];
+}
+
 export interface KirimanLatihan {
   /** Satu ID per latihan selesai; dipakai ulang saat kirim ulang agar tidak tersimpan dua kali. */
   operation_id: string;
@@ -286,6 +300,7 @@ export interface KirimanLatihan {
   /** Waktu latihan selesai (ISO). */
   dibuat: string;
   uji_siswa?: string;
+  sudoku?: KirimanSudoku;
 }
 
 export function buatKiriman(input: {
@@ -297,6 +312,7 @@ export function buatKiriman(input: {
   dibuat: string;
   ujiSiswa?: string;
   ringkas: { seri: Bagian[]; detik: number };
+  sudoku?: KirimanSudoku;
 }): KirimanLatihan {
   return {
     operation_id: input.operationId,
@@ -308,6 +324,7 @@ export function buatKiriman(input: {
     pemilik: input.pemilik,
     dibuat: input.dibuat,
     ...(input.ujiSiswa ? { uji_siswa: input.ujiSiswa } : {}),
+    ...(input.sudoku ? { sudoku: input.sudoku } : {}),
   };
 }
 
@@ -321,11 +338,30 @@ export function isiForm(k: KirimanLatihan): [string, string][] {
     ["detik", String(k.detik)],
     ["seri", JSON.stringify(k.seri)],
   ];
+  if (k.sudoku) fields.push(["sudoku", JSON.stringify(k.sudoku)]);
   if (k.uji_siswa) fields.push([UJI_SISWA_FIELD, k.uji_siswa]);
   return fields;
 }
 
-export const seriDariKiriman = (k: Pick<KirimanLatihan, "seri">): Bagian[] => k.seri.map(([benar, jawab]) => ({ benar, jawab }));
+/** Seri dari kiriman. Sudoku: kotak kosong dihitung dari teks soal (untuk skor sementara di HP). */
+export const seriDariKiriman = (k: Pick<KirimanLatihan, "seri" | "sudoku">): Bagian[] =>
+  k.seri.map(([benar, jawab], i) => {
+    const soal = k.sudoku?.soal[i]?.soal;
+    return soal ? { benar, jawab, kosong: [...soal].filter((c) => c === "0").length } : { benar, jawab };
+  });
+
+const SUDOKU_TEKS = /^[0-9]{81}$/;
+const sudokuSah = (x: unknown): x is KirimanSudoku => {
+  if (!x || typeof x !== "object") return false;
+  const s = x as Record<string, unknown>;
+  return (
+    typeof s.huruf === "boolean" &&
+    Array.isArray(s.soal) &&
+    s.soal.length >= 1 &&
+    s.soal.length <= 10 &&
+    s.soal.every((q) => q && typeof q === "object" && SUDOKU_TEKS.test(String((q as Record<string, unknown>).soal)) && SUDOKU_TEKS.test(String((q as Record<string, unknown>).isian)))
+  );
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -343,6 +379,7 @@ function kirimanSah(x: unknown): x is KirimanLatihan {
     typeof k.pemilik === "string" &&
     typeof k.dibuat === "string" &&
     (k.uji_siswa === undefined || (typeof k.uji_siswa === "string" && /^[a-f0-9]{32}$/.test(k.uji_siswa))) &&
+    (k.sudoku === undefined || sudokuSah(k.sudoku)) &&
     Array.isArray(k.seri) &&
     k.seri.length >= 1 &&
     k.seri.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isInteger(v) && v >= 0))

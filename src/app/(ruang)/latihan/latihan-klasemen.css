@@ -145,8 +145,14 @@ html[data-color-mode="dark"] {
 
 .kl-hero-jenis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+}
+
+@media (min-width: 600px) {
+  .kl-hero-jenis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .kl-hero-jenis a {
@@ -222,7 +228,7 @@ html[data-color-mode="dark"] {
 
 .kl-tabs {
   display: grid;
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 
@@ -497,6 +503,16 @@ html[data-color-mode="dark"] {
 .j-simbol {
   background: var(--danger-soft);
   color: var(--danger);
+}
+
+.j-bangun {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+
+.j-sudoku {
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .kl-val {

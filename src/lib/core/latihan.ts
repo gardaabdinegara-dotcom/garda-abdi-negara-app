@@ -2,7 +2,7 @@
 // layar latihan di HP dan oleh server saat menyimpan (server selalu menghitung ulang dari data per kolom).
 // Rumus dan tabel kategori Kraepelin/Pauli mengikuti prototipe owner (PROTOTIPE-KRAEPELIN.html, Prototype Tes Pauli.html).
 
-export const JENIS_LATIHAN = ["kraepelin", "pauli", "angka", "simbol"] as const;
+export const JENIS_LATIHAN = ["kraepelin", "pauli", "bangun", "angka", "simbol", "sudoku"] as const;
 export type JenisLatihan = (typeof JENIS_LATIHAN)[number];
 
 export const DURASI_LATIHAN = ["singkat", "standar", "asli"] as const;
@@ -11,8 +11,8 @@ export const DURASI_LABEL: Record<DurasiLatihan, string> = { singkat: "Singkat",
 
 export interface JenisInfo {
   nama: string;
-  /** Satuan bagian waktu: Kraepelin & kecermatan berganti kolom, Pauli memakai interval "garis". */
-  bagian: "kolom" | "interval";
+  /** Satuan bagian waktu: Kraepelin & kecermatan berganti kolom, Pauli memakai interval "garis", Sudoku per soal. */
+  bagian: "kolom" | "interval" | "soal";
   ket: string;
   /** Jawaban per menit yang dianggap 100% untuk skor kecepatan. */
   kecepatanPenuh: number;
@@ -21,16 +21,21 @@ export interface JenisInfo {
 export const JENIS_INFO: Record<JenisLatihan, JenisInfo> = {
   kraepelin: { nama: "Kraepelin", bagian: "kolom", kecepatanPenuh: 65.33, ket: "Jumlahkan dua angka dari bawah ke atas, tulis angka terakhirnya. Pindah kolom saat aba-aba." },
   pauli: { nama: "Pauli", bagian: "interval", kecepatanPenuh: 65.33, ket: "Jumlahkan dua angka dari atas ke bawah tanpa henti. Garis ditarik setiap interval." },
+  bangun: { nama: "Pauli bangun datar", bagian: "interval", kecepatanPenuh: 45, ket: "Seperti Pauli, tetapi angkanya diganti bangun datar sesuai kunci." },
   angka: { nama: "Angka hilang", bagian: "kolom", kecepatanPenuh: 50, ket: "Lima angka kunci A–E. Soal menampilkan empat; pilih huruf angka yang hilang." },
   simbol: { nama: "Simbol hilang", bagian: "kolom", kecepatanPenuh: 50, ket: "Sama seperti angka hilang, memakai simbol." },
+  sudoku: { nama: "Sudoku", bagian: "soal", kecepatanPenuh: 10, ket: "Isi kotak kosong 9×9 dengan angka 1 sampai 9 atau huruf A sampai I." },
 };
 
 /** Jumlah bagian (kolom/interval) dan detik per bagian untuk setiap jenis dan durasi. */
 export const PRESET: Record<JenisLatihan, Record<DurasiLatihan, { bagian: number; detik: number }>> = {
   kraepelin: { singkat: { bagian: 20, detik: 15 }, standar: { bagian: 20, detik: 30 }, asli: { bagian: 45, detik: 30 } },
   pauli: { singkat: { bagian: 6, detik: 30 }, standar: { bagian: 10, detik: 30 }, asli: { bagian: 20, detik: 180 } },
+  bangun: { singkat: { bagian: 6, detik: 30 }, standar: { bagian: 10, detik: 30 }, asli: { bagian: 20, detik: 180 } },
   angka: { singkat: { bagian: 3, detik: 60 }, standar: { bagian: 5, detik: 60 }, asli: { bagian: 10, detik: 60 } },
   simbol: { singkat: { bagian: 3, detik: 60 }, standar: { bagian: 5, detik: 60 }, asli: { bagian: 10, detik: 60 } },
+  // Sudoku: bagian = jumlah soal, detik = waktu tiap soal. Sementara sampai ada info tes asli TNI AL.
+  sudoku: { singkat: { bagian: 1, detik: 600 }, standar: { bagian: 2, detik: 600 }, asli: { bagian: 3, detik: 600 } },
 };
 
 /** Simbol untuk "simbol hilang": karakter Unicode (seperti Insert Symbol di Word), tampil sama di semua HP. */
@@ -84,10 +89,12 @@ const pilih = (tabel: Tabel, nilai: number, kurangDari = false): Kategori => {
 
 // ---------------------------------------------------------------- Penilaian
 
-/** Hasil satu bagian (kolom/interval): jumlah benar dan jumlah dijawab. */
+/** Hasil satu bagian (kolom/interval/soal): jumlah benar dan jumlah dijawab. Sudoku juga mencatat kotak kosong. */
 export interface Bagian {
   benar: number;
   jawab: number;
+  /** Sudoku: banyak kotak kosong pada soal (penyebut skor). */
+  kosong?: number;
 }
 
 export interface HasilLatihan {
@@ -109,12 +116,42 @@ export interface HasilLatihan {
   kategori: { kecepatan: Kategori; ketelitian: Kategori; stabilitas: Kategori; performa: Kategori } | null;
   /** Jumlah benar per bagian (kurva kerja). */
   kurva: number[];
+  /** Sudoku: total kotak kosong semua soal. */
+  kosong?: number;
 }
 
 const bulat = (v: number, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 const jepit = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
+/**
+ * Sudoku: skor = kotak kosong yang terisi benar dibagi semua kotak kosong (0 sampai 100). Stabilitas dan performa
+ * tidak berlaku, jadi dicatat 0; kecepatan = kotak terisi per menit.
+ */
+function hasilSudoku(seri: readonly Bagian[], detik: number): HasilLatihan {
+  const kurva = seri.map((s) => s.benar);
+  const dijawab = seri.reduce((a, s) => a + s.jawab, 0);
+  const benar = kurva.reduce((a, b) => a + b, 0);
+  const kosong = seri.reduce((a, s) => a + (s.kosong ?? 0), 0);
+  const kecepatan = dijawab / (Math.max(detik, 1) / 60);
+  const ketelitian = dijawab ? (benar / dijawab) * 100 : 0;
+  return {
+    dijawab,
+    benar,
+    salah: dijawab - benar,
+    kecepatan: bulat(kecepatan),
+    ketelitian: bulat(ketelitian),
+    stabilitas: 0,
+    performa: 0,
+    skorAspek: { ketelitian: bulat(jepit(ketelitian, 0, 100), 1), kecepatan: bulat(jepit((kecepatan / JENIS_INFO.sudoku.kecepatanPenuh) * 100, 0, 100), 1), stabilitas: 0, performa: 0 },
+    skor: kosong ? Math.round((jepit(benar, 0, kosong) / kosong) * 100) : 0,
+    kategori: null,
+    kurva,
+    kosong,
+  };
+}
+
 export function hitungHasil(jenis: JenisLatihan, seri: readonly Bagian[], detik: number): HasilLatihan {
+  if (jenis === "sudoku") return hasilSudoku(seri, detik);
   const kurva = seri.map((s) => s.benar);
   const dijawab = seri.reduce((a, s) => a + s.jawab, 0);
   const benar = kurva.reduce((a, b) => a + b, 0);

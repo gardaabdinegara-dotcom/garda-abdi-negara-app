@@ -1,7 +1,7 @@
 // Klasemen latihan: nilai mingguan per jenis, poin klasemen umum, tingkat, nama tampil, dan lencana.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { hitungHasil, type Bagian, type DurasiLatihan, type JenisLatihan } from "../src/lib/core/latihan";
+import { hitungHasil, JENIS_LATIHAN, type Bagian, type DurasiLatihan, type JenisLatihan } from "../src/lib/core/latihan";
 import {
   gerakUmum,
   klasemenMinggu,
@@ -90,7 +90,7 @@ describe("klasemen satu minggu", () => {
     ];
     const k = klasemenMinggu(data, ["A", "B", "C", "D", "E"], SENIN, MINGGU);
     assert.deepEqual(k.umum.map((r) => [r.siswa_id, r.poin]), [["C", 20], ["B", 16], ["A", 10]]);
-    assert.deepEqual(k.umum[1]!.jenis, { kraepelin: { peringkat: 2, poin: 8 }, pauli: { peringkat: 2, poin: 8 }, angka: null, simbol: null });
+    assert.deepEqual(k.umum[1]!.jenis, { kraepelin: { peringkat: 2, poin: 8 }, pauli: { peringkat: 2, poin: 8 }, bangun: null, angka: null, simbol: null, sudoku: null });
     assert.equal(k.tanpaPoin, 1); // D
     assert.equal(k.belumLatihan, 1); // E
 
@@ -203,23 +203,23 @@ describe("lencana", () => {
     assert.deepEqual([ambil(l, "tahan_uji").dapat, ambil(l, "tahan_uji").catatan, ambil(l, "tahan_uji").progres], [false, "Terbaik 70", { nilai: 70, target: 75 }]);
   });
 
-  it("lengkap 4 jenis (durasi apa saja), 7 hari beruntun, dan emas semua", () => {
-    const hari = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16"];
-    const emas = (["kraepelin", "pauli", "angka", "simbol"] as const).flatMap((j, i) => tiga("A", j, 90, 90, 90, [hari[i]!, hari[i + 1]!, hari[i + 2]!]));
+  it("lengkap semua jenis (durasi apa saja), 7 hari beruntun, dan emas semua", () => {
+    const hari = ["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16"];
+    const emas = JENIS_LATIHAN.flatMap((j, i) => tiga("A", j, 90, 90, 90, [hari[i]!, hari[i + 1]!, hari[i + 2]!]));
     const singkat = lat("A", "simbol", "2026-11-09", 50, "singkat");
     const data = [...emas, singkat];
     const l = lencanaSiswa({ siswaId: "A", latihanSiswa: data, mingguSelesai: [], sekarang: klasemenMinggu(data, ["A"], SENIN, MINGGU), hariIni: "2026-11-19" });
     assert.deepEqual([ambil(l, "lengkap_4").dapat, ambil(l, "lengkap_4").catatan], [true, "9 sampai 15 Nov"]);
-    assert.deepEqual([ambil(l, "beruntun_7").dapat, ambil(l, "beruntun_7").catatan], [true, "Rekor 7 hari"]);
-    assert.deepEqual([ambil(l, "emas_semua").dapat, ambil(l, "emas_semua").catatan], [true, "15 Nov"]);
+    assert.deepEqual([ambil(l, "beruntun_7").dapat, ambil(l, "beruntun_7").catatan], [true, "Rekor 8 hari"]);
+    assert.deepEqual([ambil(l, "emas_semua").dapat, ambil(l, "emas_semua").catatan], [true, "16 Nov"]);
     // Naik tingkat tidak didapat: tiap jenis langsung Emas sejak tingkat pertamanya.
     assert.equal(ambil(l, "naik_tingkat").dapat, false);
 
     const sedikit = [lat("A", "kraepelin", "2026-11-18", 60)];
     const k = lencanaSiswa({ siswaId: "A", latihanSiswa: sedikit, mingguSelesai: [], sekarang: klasemenMinggu(sedikit, ["A"], SENIN, MINGGU), hariIni: "2026-11-19" });
-    assert.deepEqual(ambil(k, "lengkap_4").progres, { nilai: 1, target: 4 });
+    assert.deepEqual(ambil(k, "lengkap_4").progres, { nilai: 1, target: 6 });
     assert.deepEqual(ambil(k, "beruntun_7").progres, { nilai: 1, target: 7 });
-    assert.deepEqual(ambil(k, "emas_semua").progres, { nilai: 0, target: 4 });
+    assert.deepEqual(ambil(k, "emas_semua").progres, { nilai: 0, target: 6 });
     assert.equal(ambil(k, "tahan_uji").catatan, "Belum dicoba");
     assert.equal(ambil(k, "juara_umum").catatan, "Belum dapat poin minggu ini");
   });

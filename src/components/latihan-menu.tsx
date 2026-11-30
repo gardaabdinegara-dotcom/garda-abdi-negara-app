@@ -1,4 +1,4 @@
-// Menu empat jenis latihan (siswa) dan mode coba (owner/admin, tidak disimpan).
+// Menu semua jenis latihan (siswa) dan mode coba (owner/admin, tidak disimpan).
 // Kartu menampilkan skor terakhir dan tren; pilihan durasi dan kartu ada di komponen klien PilihLatihan.
 import Link from "next/link";
 import { JENIS_INFO, JENIS_LATIHAN } from "@/lib/core/latihan";

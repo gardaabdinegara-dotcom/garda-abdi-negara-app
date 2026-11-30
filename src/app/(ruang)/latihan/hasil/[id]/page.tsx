@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LatihanHasil, waktuLatihan } from "@/components/latihan-hasil";
+import { SudokuHasil } from "@/components/sudoku-hasil";
 import { PageHead } from "@/components/ui";
 import { DURASI_LABEL, JENIS_INFO } from "@/lib/core/latihan";
 import { lamaTeks } from "@/lib/core/latihan-soal";
@@ -26,7 +27,28 @@ export default async function HasilLatihanPage({ params }: { params: Promise<{ i
   const staf = !milikSaya && canSeeAllLatihan(actor);
   const info = JENIS_INFO[latihan.jenis];
   const siswaHref = `/latihan/siswa/${encodeURIComponent(student.siswa_id)}`;
-  const keterangan = [waktuLatihan(latihan.mulai, zona), DURASI_LABEL[latihan.durasi], `${latihan.seri.length} ${info.bagian}`, lamaTeks(latihan.detik)].filter(Boolean).join(" · ");
+  const mode = latihan.sudoku ? (latihan.sudoku.huruf ? "Huruf" : "Angka") : "";
+  const keterangan = [waktuLatihan(latihan.mulai, zona), DURASI_LABEL[latihan.durasi], `${latihan.seri.length} ${info.bagian}`, mode, lamaTeks(latihan.detik)].filter(Boolean).join(" · ");
+
+  const aksi = staf ? (
+    <>
+      <Link className="btn" href={`${siswaHref}?jenis=${latihan.jenis}`}>
+        Progres {student.nama.trim().split(/\s+/)[0]}
+      </Link>
+      <Link className="btn btn-secondary" href="/latihan">
+        Rekap latihan
+      </Link>
+    </>
+  ) : (
+    <>
+      <Link className="btn" href={`/kerjakan/${latihan.jenis}?durasi=${latihan.durasi}`}>
+        Latihan lagi
+      </Link>
+      <Link className="btn btn-secondary" href={`/latihan/progres?jenis=${latihan.jenis}`}>
+        Lihat progres
+      </Link>
+    </>
+  );
 
   return (
     <div className="page lt-page">
@@ -36,32 +58,11 @@ export default async function HasilLatihanPage({ params }: { params: Promise<{ i
         title={`Hasil ${info.nama}`}
         description={keterangan}
       />
-      <LatihanHasil
-        data={latihan}
-        sebelumnya={sebelumnya}
-        zona={zona}
-        aksi={
-          staf ? (
-            <>
-              <Link className="btn" href={`${siswaHref}?jenis=${latihan.jenis}`}>
-                Progres {student.nama.trim().split(/\s+/)[0]}
-              </Link>
-              <Link className="btn btn-secondary" href="/latihan">
-                Rekap latihan
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link className="btn" href={`/kerjakan/${latihan.jenis}?durasi=${latihan.durasi}`}>
-                Latihan lagi
-              </Link>
-              <Link className="btn btn-secondary" href={`/latihan/progres?jenis=${latihan.jenis}`}>
-                Lihat progres
-              </Link>
-            </>
-          )
-        }
-      />
+      {latihan.jenis === "sudoku" && latihan.sudoku ? (
+        <SudokuHasil data={{ ...latihan, sudoku: latihan.sudoku }} aksi={aksi} />
+      ) : (
+        <LatihanHasil data={latihan} sebelumnya={sebelumnya} zona={zona} aksi={aksi} />
+      )}
     </div>
   );
 }

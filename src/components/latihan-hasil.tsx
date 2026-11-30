@@ -4,7 +4,7 @@
 import { DURASI_LABEL, JENIS_INFO, type DurasiLatihan, type HasilLatihan, type JenisLatihan, type Kategori } from "@/lib/core/latihan";
 
 /** Ikon teks tiap jenis latihan (dipakai menu, layar persiapan, dan hasil). */
-export const IKON_LATIHAN: Record<JenisLatihan, string> = { kraepelin: "+", pauli: "Σ", angka: "7?", simbol: "★?" };
+export const IKON_LATIHAN: Record<JenisLatihan, string> = { kraepelin: "+", pauli: "Σ", bangun: "△", angka: "7?", simbol: "★?", sudoku: "#" };
 
 export interface DataHasil extends HasilLatihan {
   jenis: JenisLatihan;

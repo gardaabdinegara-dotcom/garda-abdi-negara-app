@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: actor && canSeeAllLatihan(actor) ? "Latihan siswa" : "Latihan" };
 }
 
-/** Owner/admin: rekap latihan semua siswa. Siswa: menu empat jenis latihan. */
+/** Owner/admin: rekap latihan semua siswa. Siswa: menu semua jenis latihan. */
 export default async function LatihanPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireActor();
   if (canSeeAllLatihan(actor)) {

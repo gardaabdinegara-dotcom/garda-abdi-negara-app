@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { KerjakanLatihan } from "@/components/latihan-kerja";
+import { KerjakanSudoku } from "@/components/latihan-sudoku";
 import { Wordmark } from "@/components/shell";
 import { UjiSiswaBanner } from "@/components/uji-siswa-banner";
 import { isDurasi, isJenis, JENIS_INFO } from "@/lib/core/latihan";
@@ -54,6 +55,10 @@ export default async function KerjakanPage({ params, searchParams }: { params: P
   }
 
   const test = await getUjiSiswa();
+  const banner = test?.status === "aktif" ? <UjiSiswaBanner id={test.id} /> : undefined;
+  if (jenis === "sudoku") {
+    return <KerjakanSudoku durasiAwal={durasi} coba={coba} pemilik={siswaId} kembali={coba ? "/latihan/coba" : "/latihan"} modeBanner={banner} />;
+  }
   return (
     <KerjakanLatihan
       jenis={jenis}
@@ -61,7 +66,7 @@ export default async function KerjakanPage({ params, searchParams }: { params: P
       coba={coba}
       pemilik={siswaId}
       kembali={coba ? "/latihan/coba" : "/latihan"}
-      modeBanner={test?.status === "aktif" ? <UjiSiswaBanner id={test.id} /> : undefined}
+      modeBanner={banner}
     />
   );
 }

@@ -76,6 +76,9 @@ export interface PesertaLatihan {
 }
 
 /** Jawaban per kolom/interval untuk kemampuan `k` (0 sampai 1): makin tinggi makin cepat, teliti, dan stabil. */
+/** Jenis untuk riwayat contoh. Sudoku dilewati: hasilnya dinilai dari soal dan isian, bukan dari seri. */
+const JENIS_CONTOH = JENIS_LATIHAN.filter((j) => j !== "sudoku");
+
 function seriContoh(jenis: JenisLatihan, durasi: DurasiLatihan, k: number, rand: () => number): Bagian[] {
   const { bagian, detik } = PRESET[jenis][durasi];
   const cermat = jenis === "angka" || jenis === "simbol";
@@ -109,7 +112,7 @@ export function isiContohLatihan(t: Tables, peserta: readonly PesertaLatihan[], 
       user: { user_id: p.userId, username: "", nama: "", peran: "SISWA", password_hash: "", wajib_ganti_password: false, versi_otorisasi: 1, akses_keuangan: "TIDAK", aktif: true, terakhir_masuk: "", dihapus_pada: "" },
       links: [{ tautan_id: "", user_id: p.userId, jenis: "SISWA", siswa_id: p.siswaId, kelas_id: "", aktif: true }],
     };
-    const favorit = JENIS_LATIHAN[idx % JENIS_LATIHAN.length]!;
+    const favorit = JENIS_CONTOH[idx % JENIS_CONTOH.length]!;
     const awal = 0.12 + rand() * 0.4;
     const naik = p.pola === "baru" ? 0.04 : 0.14 + rand() * 0.22;
     const [jumlah, pertama, terakhir] =
@@ -137,9 +140,10 @@ export function isiContohLatihan(t: Tables, peserta: readonly PesertaLatihan[], 
     waktu.forEach((mulaiMs, n) => {
       const akhir = n === jumlah - 1;
       // Latihan pertama dan terakhir memakai jenis favorit agar tren jenis itu terbaca.
-      const jenis = n === 0 || akhir || rand() < 0.55 ? favorit : JENIS_LATIHAN[Math.floor(rand() * JENIS_LATIHAN.length)]!;
+      const jenis = n === 0 || akhir || rand() < 0.55 ? favorit : JENIS_CONTOH[Math.floor(rand() * JENIS_CONTOH.length)]!;
       const r = rand();
-      const durasi: DurasiLatihan = r < 0.45 ? "singkat" : r < 0.92 || jenis === "pauli" ? "standar" : "asli";
+      // Latihan terakhir selalu Standar agar arah skornya (naik/turun) sebanding dengan latihan sebelumnya.
+      const durasi: DurasiLatihan = akhir || (r >= 0.45 && (r < 0.92 || jenis === "pauli" || jenis === "bangun")) ? "standar" : r < 0.45 ? "singkat" : "asli";
       const { bagian, detik } = PRESET[jenis][durasi];
       const lama = bagian * detik;
       let k = jepit(awal + naik * (jumlah > 1 ? n / (jumlah - 1) : 0) + (rand() - 0.5) * 0.08);

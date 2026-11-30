@@ -67,7 +67,7 @@ describe("data contoh mode pratinjau", () => {
       assert.ok(d.inti.Pengguna!.some((u) => u.user_id === row.created_by && u.peran === "SISWA"), "disimpan atas nama akun siswa");
     }
     const latihan = rows.map(toLatihan);
-    assert.ok(new Set(latihan.map((l) => l.jenis)).size === 4, "keempat jenis ada");
+    assert.ok(new Set(latihan.map((l) => l.jenis)).size === 5, "semua jenis kecuali Sudoku ada");
     assert.ok(new Set(latihan.map((l) => l.durasi)).size >= 2, "durasi bervariasi");
     const rekap = rekapDari(d.inti.Siswa!.map(toStudent), kelompokkanPerSiswa(latihan), "2026-11-17");
     const tanda = new Set(rekap.baris.map((b) => b.tanda));

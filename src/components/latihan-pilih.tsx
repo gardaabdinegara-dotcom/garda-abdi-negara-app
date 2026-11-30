@@ -1,6 +1,6 @@
 "use client";
 
-// Pilihan durasi dan empat kartu jenis latihan di menu Latihan. Kartu langsung membuka layar latihan
+// Pilihan durasi dan kartu tiap jenis latihan di menu Latihan. Kartu langsung membuka layar latihan
 // dengan durasi terpilih. Durasi terakhir diingat di HP ini (hanya kenyamanan; boleh hilang).
 import Link from "next/link";
 import { useEffect, useState } from "react";

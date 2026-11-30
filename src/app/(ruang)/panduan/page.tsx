@@ -96,7 +96,7 @@ const SECTIONS: Section[] = [
     id: "latihan",
     title: "Latihan psikotes",
     roles: ["OWNER", "ADMIN"],
-    intro: "Siswa berlatih Kraepelin, Pauli, angka hilang, dan simbol hilang dari HP masing-masing. Angka dan simbol dibuat acak terus saat dikerjakan, jadi setiap latihan berbeda. Setiap latihan yang selesai tersimpan satu baris di spreadsheet.",
+    intro: "Siswa berlatih Kraepelin, Pauli, Pauli bangun datar, angka hilang, simbol hilang, dan Sudoku dari HP masing-masing. Angka, bentuk, dan soal Sudoku dibuat acak setiap kali, jadi setiap latihan berbeda. Setiap latihan yang selesai tersimpan satu baris di spreadsheet.",
     steps: [
       <>
         <Link href="/latihan">Latihan siswa</Link>: semua siswa aktif dalam satu daftar, dengan jumlah latihan minggu ini, skor terakhir, dan tren naik/turun.
@@ -206,7 +206,7 @@ const SECTIONS: Section[] = [
         <b>Hasil Samapta</b>: nilai tiap materi, hasil akhir, klasifikasi, peringkat, dan perkembangan dari tes sebelumnya. Blangko sendiri bisa dicetak.
       </>,
       <>
-        <b>Latihan</b>: pilih Kraepelin, Pauli, angka hilang, atau simbol hilang, pilih durasi (Singkat, Standar, atau Seperti tes asli), lalu mulai. Hasil keluar begitu waktu habis: skor, ketelitian, kecepatan, stabilitas, performa, dan kurva kerja.
+        <b>Latihan</b>: pilih Kraepelin, Pauli, Pauli bangun datar, angka hilang, simbol hilang, atau Sudoku, pilih durasi (Singkat, Standar, atau Seperti tes asli), lalu mulai. Hasil keluar begitu waktu habis: skor, ketelitian, kecepatan, stabilitas, performa, dan kurva kerja. Sudoku dinilai dari kotak yang terisi benar dan bisa memakai angka atau huruf A sampai I.
       </>,
       <>
         <Link href="/latihan/progres">Progres saya</Link>: grafik skor dari latihan ke latihan. Bila sinyal putus saat menyimpan, hasil disimpan di HP dan bisa dikirim ulang. Kartu <b>Target minggu ini</b> menunjukkan berapa kali lagi perlu latihan.

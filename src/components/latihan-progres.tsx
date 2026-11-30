@@ -13,7 +13,8 @@ import { Badge, Empty, PageHead } from "./ui";
 // ---------------------------------------------------------------- Pembantu tampilan (dipakai juga rekap owner)
 
 /** "Angka hilang" → "Angka" untuk tombol jenis yang sempit. */
-export const namaPendek = (jenis: JenisLatihan) => JENIS_INFO[jenis].nama.split(" ")[0]!;
+/** Nama singkat untuk tombol jenis ("Pauli bangun datar" menjadi "Bangun" agar tidak tertukar dengan Pauli). */
+export const namaPendek = (jenis: JenisLatihan) => (jenis === "bangun" ? "Bangun" : JENIS_INFO[jenis].nama.split(" ")[0]!);
 
 const angka = (value: number, digits = 1) => value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
@@ -255,7 +256,7 @@ export function ProgresLatihanView({ progres, jenis, basePath, pemilik }: { prog
       ) : (
         <div className="lp-grid">
           <ChartCard r={r} />
-          <AspekCard r={r} />
+          {jenis === "sudoku" ? null : <AspekCard r={r} />}
           <RiwayatCard r={r} />
         </div>
       )}
