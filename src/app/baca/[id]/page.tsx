@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { PembacaModul } from "@/components/pembaca-modul";
 import { UjiSiswaBanner } from "@/components/uji-siswa-banner";
 import { cariModul, MAPEL } from "@/lib/core/ruang-belajar";
+import { buatIzinBaca, infoPdf } from "@/lib/server/izin-baca";
 import { adaPdf, bolehBaca, loadRuangBelajar } from "@/lib/server/ruang-belajar";
 import { getUjiSiswa, requireActor } from "@/lib/server/session";
 
@@ -19,12 +20,13 @@ export default async function BacaPage({ params }: { params: Params }) {
   const modul = cariModul((await params).id);
   if (!modul) notFound();
   if (!(await bolehBaca(actor, modul.id)) || !adaPdf(modul.id)) redirect(`/materi/${modul.id}`);
-  const [{ progres }, uji] = await Promise.all([loadRuangBelajar(actor), getUjiSiswa()]);
+  const [{ progres }, uji, info, izin] = await Promise.all([loadRuangBelajar(actor), getUjiSiswa(), infoPdf(modul.id), buatIzinBaca(modul.id)]);
   return (
     <>
       {uji?.status === "aktif" ? <UjiSiswaBanner id={uji.id} /> : null}
       <PembacaModul
         modul={modul}
+        sumber={{ id: modul.id, ...info, izin }}
         mapel={MAPEL[modul.mapel]}
         selesai={progres.modul[modul.id] ?? []}
         siswa={actor.user.peran === "SISWA"}

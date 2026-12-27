@@ -4,8 +4,8 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { tandaiBagianModul } from "@/app/actions/ruang-belajar";
-import { acak, HEADER_PEMBACA } from "@/lib/core/acak";
 import type { Modul } from "@/lib/core/ruang-belajar";
+import { bukaModul, PemuatModul, type SumberModul } from "@/lib/pemuat-modul";
 import { ActionForm } from "./form";
 import { Icon } from "./icon";
 import "./pembaca-modul.css";
@@ -14,19 +14,12 @@ const ZOOM = [1, 1.25, 1.5, 2, 2.5];
 /** Batas titik gambar per halaman, supaya HP bermemori kecil tidak kehabisan memori. */
 const MAKS_TITIK = 6_000_000;
 
-async function bukaPdf(id: string, batal: AbortSignal): Promise<PDFDocumentProxy> {
-  // Pembaca PDF hanya diunduh saat modul dibuka. Versi "legacy" dipakai supaya HP lama tetap bisa.
-  const [pdfjs, res] = await Promise.all([import("pdfjs-dist/legacy/build/pdf.mjs"), fetch(`/baca/${id}/berkas`, { headers: { [HEADER_PEMBACA]: "1" }, signal: batal })]);
-  if (!res.ok) throw new Error((res.headers.get("content-type") ?? "").startsWith("text/plain") ? await res.text() : "Modul gagal dimuat.");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
-  return pdfjs.getDocument({ data: acak(new Uint8Array(await res.arrayBuffer())) }).promise;
-}
-
 /** Satu halaman. Gambarnya dibuat saat hampir terlihat dan dibuang saat sudah jauh. */
-function Halaman({ doc, no, total, lebar }: { doc: PDFDocumentProxy; no: number; total: number; lebar: number }) {
+function Halaman({ doc, no, total, lebar, sampul, tahan, saatJadi }: { doc: PDFDocumentProxy; no: number; total: number; lebar: number; sampul?: string; tahan?: boolean; saatJadi?: () => void }) {
   const kotak = useRef<HTMLDivElement>(null);
   const kanvas = useRef<HTMLCanvasElement>(null);
   const [dekat, setDekat] = useState(false);
+  const [jadi, setJadi] = useState(false);
   useEffect(() => {
     const pantau = new IntersectionObserver(([e]) => setDekat(e!.isIntersecting), { rootMargin: "120% 0px" });
     pantau.observe(kotak.current!);
@@ -34,7 +27,7 @@ function Halaman({ doc, no, total, lebar }: { doc: PDFDocumentProxy; no: number;
   }, []);
   useEffect(() => {
     const c = kanvas.current!;
-    if (!dekat || !lebar) return;
+    if (!dekat || !lebar || tahan) return;
     let batal = false;
     let tugas: { cancel: () => void; promise: Promise<void> } | undefined;
     void (async () => {
@@ -54,6 +47,8 @@ function Halaman({ doc, no, total, lebar }: { doc: PDFDocumentProxy; no: number;
       c.height = baru.height;
       c.getContext("2d")!.drawImage(baru, 0, 0);
       baru.width = 0;
+      setJadi(true);
+      saatJadi?.();
     })().catch((error: unknown) => {
       if (!batal) console.error(error);
     });
@@ -61,18 +56,34 @@ function Halaman({ doc, no, total, lebar }: { doc: PDFDocumentProxy; no: number;
       batal = true;
       tugas?.cancel();
     };
-  }, [doc, no, lebar, dekat]);
+  }, [doc, no, lebar, dekat, tahan, saatJadi]);
   useEffect(() => {
-    if (!dekat && kanvas.current) kanvas.current.width = kanvas.current.height = 0;
+    if (dekat || !kanvas.current) return;
+    kanvas.current.width = kanvas.current.height = 0;
+    setJadi(false);
   }, [dekat]);
   return (
     <div ref={kotak} className="pm-hal" data-hal={no} style={{ width: lebar || undefined }}>
+      {jadi ? null : (
+        <div className="pm-isi-tunggu" aria-hidden="true">
+          {sampul ? <img src={sampul} alt="" /> : null}
+          <span>Memuat halaman {no}...</span>
+        </div>
+      )}
       <canvas ref={kanvas} role="img" aria-label={`Halaman ${no} dari ${total}`} />
     </div>
   );
 }
 
-export function PembacaModul({ modul, mapel, selesai, siswa, userId, operationId }: { modul: Modul; mapel: string; selesai: number[]; siswa: boolean; userId: string; operationId: string }) {
+export function PembacaModul({ modul, sumber: awal, mapel, selesai, siswa, userId, operationId }: { modul: Modul; sumber: SumberModul; mapel: string; selesai: number[]; siswa: boolean; userId: string; operationId: string }) {
+  // Menandai bagian selesai memperbarui halaman; modul yang sedang dibaca tidak boleh dimuat ulang karenanya.
+  const [sumber] = useState(awal);
+  const pemuat = useRef<PemuatModul>(null);
+  const [lambat, setLambat] = useState(false);
+  const [diterima, setDiterima] = useState(0);
+  // Gambar sampul adalah bagian terberat, jadi digambar setelah halaman teks pertama siap.
+  const [teksJadi, setTeksJadi] = useState(false);
+  const lepasSampul = useCallback(() => setTeksJadi(true), []);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [galat, setGalat] = useState("");
   const [coba, setCoba] = useState(0);
@@ -84,26 +95,40 @@ export function PembacaModul({ modul, mapel, selesai, siswa, userId, operationId
   const kunci = `baca:${userId}:${modul.id}`;
 
   useEffect(() => {
-    const batal = new AbortController();
+    let aktif = true;
     let buka: PDFDocumentProxy | undefined;
+    let jamSampul: ReturnType<typeof setTimeout> | undefined;
+    const salah = (pesan: string) => aktif && setGalat(pesan);
+    const muat = new PemuatModul(sumber, { gagal: salah, terima: () => aktif && !buka && setDiterima(muat.diterima) });
+    pemuat.current = muat;
     setGalat("");
-    bukaPdf(modul.id, batal.signal).then(
+    setLambat(false);
+    setDiterima(0);
+    const jamLambat = setTimeout(() => setLambat(true), 6000);
+    const jamHabis = setTimeout(() => buka || salah("Koneksimu terlalu lambat untuk membuka modul. Coba lagi, atau pindah ke jaringan lain."), 120_000);
+    bukaModul(sumber, muat).then(
       (d) => {
         buka = d;
-        if (batal.signal.aborted) void d.loadingTask.destroy();
-        else setDoc(d);
+        if (!aktif) return void d.loadingTask.destroy();
+        setGalat("");
+        setDoc(d);
+        muat.lanjutkanDiLatar();
+        jamSampul = setTimeout(lepasSampul, 10_000);
       },
       (error: unknown) => {
-        if (batal.signal.aborted) return;
         console.error(error);
-        setGalat(error instanceof TypeError ? "Koneksi terputus. Periksa internetmu, lalu coba lagi." : error instanceof Error ? error.message : "Modul gagal dimuat.");
+        salah("Pembaca modul gagal dimuat. Periksa internetmu, lalu coba lagi.");
       },
     );
     return () => {
-      batal.abort();
+      aktif = false;
+      clearTimeout(jamLambat);
+      clearTimeout(jamHabis);
+      clearTimeout(jamSampul);
+      muat.hentikan();
       void buka?.loadingTask.destroy();
     };
-  }, [modul.id, coba]);
+  }, [sumber, coba, lepasSampul]);
 
   useEffect(() => {
     const ukur = new ResizeObserver(([e]) => setRuang(Math.floor(e!.contentRect.width)));
@@ -189,11 +214,12 @@ export function PembacaModul({ modul, mapel, selesai, siswa, userId, operationId
 
       <div ref={panggung} className={`pm-panggung${zoom ? " is-besar" : ""}`} aria-busy={!doc && !galat}>
         {doc ? (
-          Array.from({ length: total }, (_, i) => <Halaman key={i} doc={doc} no={i + 1} total={total} lebar={i ? lebar : Math.min(lebar, Math.round(ruang * ZOOM[zoom]!))} />)
+          Array.from({ length: total }, (_, i) => <Halaman key={i} doc={doc} no={i + 1} total={total} lebar={i ? lebar : Math.min(lebar, Math.round(ruang * ZOOM[zoom]!))} sampul={i ? undefined : `/brand/modul/${modul.id}.webp`} tahan={!i && !teksJadi} saatJadi={i ? lepasSampul : undefined} />)
         ) : (
           <div className="pm-tunggu" role={galat ? "alert" : "status"}>
             <img src={`/brand/modul/${modul.id}.webp`} alt="" width={150} height={212} />
             <p>{galat || "Membuka modul..."}</p>
+            {!galat && lambat ? <p className="muted">Koneksimu sedang lambat. Sudah diterima {Math.round(diterima / 1024)} KB, sebentar lagi terbuka.</p> : null}
             {galat ? (
               <button type="button" className="btn" onClick={() => setCoba((n) => n + 1)}>
                 Coba lagi
@@ -202,6 +228,22 @@ export function PembacaModul({ modul, mapel, selesai, siswa, userId, operationId
           </div>
         )}
       </div>
+
+      {doc && galat ? (
+        <div className="pm-putus" role="alert">
+          <span>{galat}</span>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setGalat("");
+              pemuat.current?.ulang();
+            }}
+          >
+            Coba lagi
+          </button>
+        </div>
+      ) : null}
 
       <p className="pm-cetak">Modul ini hanya untuk dibaca di aplikasi Garda Abdi Negara.</p>
 

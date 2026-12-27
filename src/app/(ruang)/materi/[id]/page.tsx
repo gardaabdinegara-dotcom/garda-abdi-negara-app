@@ -6,6 +6,7 @@ import { tandaiBagianModul } from "@/app/actions/ruang-belajar";
 import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { Batang, Sampul, Segera } from "@/components/ruang-belajar";
+import { SiapkanPembaca } from "@/components/siapkan-pembaca";
 import { canAturKonten, cariModul, jumlahSoal, MAPEL, modulProgram, persenModul } from "@/lib/core/ruang-belajar";
 import { adaPdf, bolehBaca, loadRuangBelajar } from "@/lib/server/ruang-belajar";
 import { requireActor } from "@/lib/server/session";
@@ -57,10 +58,13 @@ export default async function ModulPage({ params }: { params: Params }) {
           <p className="muted">{modul.bagian.length} bagian dan {jumlahSoal(modul)} soal latihan dengan pembahasan.</p>
           <div className="rb-aksi">
             {boleh && adaPdf(modul.id) ? (
-              <Link href={`/baca/${modul.id}`} prefetch={false} className="btn">
-                <Icon name="book" />
-                {persen ? "Lanjut membaca" : "Baca modul"}
-              </Link>
+              <>
+                <SiapkanPembaca />
+                <Link href={`/baca/${modul.id}`} prefetch={false} className="btn">
+                  <Icon name="book" />
+                  {persen ? "Lanjut membaca" : "Baca modul"}
+                </Link>
+              </>
             ) : (
               <span className="rb-belum">{boleh ? "PDF modul ini belum diunggah" : "Belum dibuka"}</span>
             )}

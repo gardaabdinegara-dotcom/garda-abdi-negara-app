@@ -38,6 +38,8 @@ describe("ruang belajar", () => {
     const isi = Uint8Array.from({ length: 500 }, (_, i) => i % 256);
     assert.notDeepEqual(acak(isi), isi);
     assert.deepEqual(acak(acak(isi)), isi);
+    // Potongan di tengah berkas dibuka dengan letaknya, dan hasilnya sama dengan berkas utuh.
+    assert.deepEqual(acak(acak(isi).subarray(200, 330), 200), isi.subarray(200, 330));
   });
 
   it("bawaan semua modul segera hadir; owner membuka satu modul atau satu mapel", async () => {
