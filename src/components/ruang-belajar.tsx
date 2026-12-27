@@ -14,7 +14,8 @@ export function Sampul({ modul, utama = false }: { modul: Modul; utama?: boolean
         <small>
           {MAPEL[modul.mapel]} {modul.no}
         </small>
-        {modul.judul}
+        {/* Kata panjang boleh dipenggal di sampul yang sempit. */}
+        {modul.judul.replace("Keanekaragaman", "Keaneka\u00adragaman")}
       </b>
     </span>
   );
