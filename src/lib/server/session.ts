@@ -6,6 +6,7 @@ import { cookieOptions, createSessionToken, readSessionToken, SESSION_COOKIE } f
 import { resolveActor } from "../auth/actor";
 import { canTestAsStudent, createUjiSiswaToken, readUjiSiswaToken, UJI_SISWA_CHANGE_PREFIX, UJI_SISWA_COOKIE } from "../auth/uji-siswa";
 import { toLink, toUser, type Actor, type Role, type User } from "../core/types";
+import { KONTEN_KEY } from "../core/ruang-belajar";
 import { UJI_SISWA_FIELD } from "../core/uji-siswa";
 import { MemoryGate, MemoryLimiter } from "../data/gate";
 import { AppError } from "../data/types";
@@ -41,7 +42,9 @@ export const getUjiSiswa = cache(async (): Promise<UjiSiswa | null> => {
   const prefix = `${UJI_SISWA_CHANGE_PREFIX}${claims.id}_`;
   const entries = jar.getAll().filter(({ name }) => name.startsWith(prefix));
   try {
-    const { data, userId } = await buildSiswaUji(claims.started);
+    // Hanya status modul yang diambil dari data asli; data siswa dan lainnya tetap contoh.
+    const konten = (await deps().store.read("inti", ["Pengaturan"])).Pengaturan!.find((row) => row.key === KONTEN_KEY) ?? null;
+    const { data, userId } = await buildSiswaUji(claims.started, konten);
     const store = new UjiSiswaStore(data, marker, prefix, entries, ({ name, value }) => {
       jar.set(name, value, cookieOptions(login.expires));
     });

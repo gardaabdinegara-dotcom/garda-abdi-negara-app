@@ -10,6 +10,7 @@ import { saveLatihan } from "../src/lib/core/latihan-simpan";
 import { toLink, toUser, type Actor } from "../src/lib/core/types";
 import { runOperation } from "../src/lib/data/coordinator";
 import { MemoryGate } from "../src/lib/data/gate";
+import { bacaKonten, bacaProgramSiswa, KONTEN_KEY } from "../src/lib/core/ruang-belajar";
 import { UjiSiswaStore } from "../src/lib/data/uji-siswa-store";
 import { buildSiswaUji, PIN_SISWA_UJI } from "../src/lib/demo/siswa-uji";
 
@@ -40,6 +41,18 @@ describe("Mode Uji Siswa", () => {
     assert.equal(readQrToken(live, START, "uji-1"), null);
     assert.equal(readQrToken(demo, START), null);
     assert.equal(readQrToken(demo, START, "uji-2"), null);
+  });
+
+  it("status modul mengikuti data asli dan keenam program bisa dicoba", async () => {
+    const asli = { key: KONTEN_KEY, value: JSON.stringify({ "kimia-01-atom": "buka" }), updated_at: "", updated_by: "" };
+    const buka = async (konten?: typeof asli | null) => {
+      const { data } = await buildSiswaUji(START, konten);
+      assert.equal(bacaProgramSiswa(data.inti, String(data.inti.Siswa![0]!.siswa_id)).length, 6);
+      return Object.entries(bacaKonten(data.inti)).filter(([, status]) => status === "buka").map(([id]) => id);
+    };
+    assert.deepEqual(await buka(asli), ["kimia-01-atom"]);
+    assert.deepEqual(await buka(null), []);
+    assert.ok((await buka()).length > 1);
   });
 
   it("memuat hasil dan PIN uji pada instance berikutnya serta mencegah duplikasi kiriman", async () => {

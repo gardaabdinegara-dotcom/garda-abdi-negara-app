@@ -1,6 +1,8 @@
 import { hashPassword } from "../auth/password";
 import { localClock } from "../core/akademik";
+import { KONTEN_KEY, PROGRAM_KEYS, programKey } from "../core/ruang-belajar";
 import type { User } from "../core/types";
+import type { Row } from "../data/types";
 import { buildDemoData } from "./data-contoh";
 
 export const PIN_SISWA_UJI = "582946";
@@ -24,7 +26,11 @@ const clockAt = (ms: number) => localClock(ZONE, new Date(ms).toISOString());
 export const sesiQrSiswaUji = (ms: number) => `SES_UJI_QR_${clockAt(ms).date}`;
 let initialPin: Promise<string> | undefined;
 
-export async function buildSiswaUji(started: number) {
+/**
+ * `konten`: baris status modul dari data asli, supaya tampilan uji sama dengan yang dilihat siswa.
+ * null = owner belum membuka apa pun; tidak diisi = memakai status contoh.
+ */
+export async function buildSiswaUji(started: number, konten?: Row | null) {
   const now = new Date(started).toISOString();
   const data = buildDemoData(owner, now);
   const { inti } = data;
@@ -35,6 +41,13 @@ export async function buildSiswaUji(started: number) {
   student.kode_siswa = "GAN-UJI";
   user.username = "siswa-uji";
   user.password_hash = await (initialPin ??= hashPassword(PIN_SISWA_UJI));
+
+  if (konten !== undefined) {
+    inti.Pengaturan = inti.Pengaturan!.filter((row) => row.key !== KONTEN_KEY);
+    if (konten) inti.Pengaturan.push({ ...konten });
+  }
+  // Siswa uji memegang keenam program supaya semuanya bisa dicoba bergantian.
+  inti.Pengaturan!.find((row) => row.key === programKey(String(student.siswa_id)))!.value = JSON.stringify(PROGRAM_KEYS);
 
   const audit = { created_at: now, updated_at: now, created_by: owner.user_id, updated_by: owner.user_id };
   // Sesi yang masih tersedia jika masa uji melewati tengah malam WIB.

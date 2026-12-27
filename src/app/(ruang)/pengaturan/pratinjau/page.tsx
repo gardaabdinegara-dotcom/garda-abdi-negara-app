@@ -24,7 +24,7 @@ export default async function PreviewPage() {
         <div className="card-head">
           <div>
             <h2>Mode Uji Siswa</h2>
-            <p>Buka menu siswa dengan akun fiktif untuk mencoba presensi, latihan, hasil Samapta, dan ganti PIN.</p>
+            <p>Buka menu siswa dengan akun fiktif untuk mencoba presensi, latihan, hasil Samapta, dan ganti PIN. Modul yang terbuka sama dengan pengaturan Anda di Program &amp; konten.</p>
           </div>
         </div>
         <p className="muted">Aktivitas uji tersimpan sementara di browser ini hingga 4 jam atau sampai Anda kembali ke akun staf.</p>
