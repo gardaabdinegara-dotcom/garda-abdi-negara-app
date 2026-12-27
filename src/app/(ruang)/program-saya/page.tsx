@@ -20,7 +20,7 @@ export default async function ProgramSayaPage() {
     <div className="page rb-page">
       <PageHead
         title={baru ? "Kamu mau masuk mana?" : "Program kamu"}
-        description={baru ? "Materi, kelas, dan tryout akan mengikuti pilihanmu. Pilih dengan teliti: setelah ini, pindah program lewat pelatih." : program.length > 1 ? "Ketuk program yang ingin kamu buka sekarang." : "Ingin pindah atau menambah program? Minta pelatih mengubahnya."}
+        description={baru ? "Modul, peraga, dan tryout akan mengikuti pilihanmu. Pilih dengan teliti: setelah ini, pindah program lewat pelatih." : program.length > 1 ? "Ketuk program yang ingin kamu buka sekarang." : "Ingin pindah atau menambah program? Minta pelatih mengubahnya."}
       />
       <ActionForm action={pilihProgramSaya} operationId={randomUUID()} className="rb-page">
         {(["TNI", "Polri"] as const).map((kelompok) => {

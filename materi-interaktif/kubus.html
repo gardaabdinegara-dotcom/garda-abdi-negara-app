@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Karton mana yang jadi kubus?, Peraga Interaktif Garda</title>
+<link rel="icon" href="/brand/garda-favicon-v1.ico">
+<style nonce="__NONCE__">
+@font-face{font-family:Jakarta;src:url(/brand/jakarta-latin.woff2) format("woff2");font-weight:200 800}
+:root{color-scheme:light;--bg:#fbf6f3;--surface:#fff;--soft:#f8ede9;--ink:#2a0f15;--muted:#6e5559;--border:#e0cbc5;--primary:#b10f3a;--on:#fff;--primary-soft:#fce4df;--ok:#25703a;--ok-soft:#e2f3e3;--no:#a63c06;--no-soft:#fdeadb;--lawan:#1f5f9e;--track:#f1e4df}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14090c;--surface:#1f1115;--soft:#2b171c;--ink:#fdefec;--muted:#c0a5a6;--border:#4d3038;--primary:#ff8397;--on:#2b0610;--primary-soft:#451c28;--ok:#93d6a0;--ok-soft:#17351f;--no:#ffa06e;--no-soft:#472413;--lawan:#8cc3f0;--track:#332027}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Jakarta,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-ligatures:no-contextual}
+h1,h2,p,ul{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(240px,44%) minmax(0,1fr);max-width:1240px;margin:auto}
+.atas{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.atas img{width:34px;height:34px}
+.maju{flex:1;display:flex;gap:4px}.maju i{flex:1;height:6px;border-radius:6px;background:var(--track);overflow:hidden}.maju i.ok{background:var(--primary)}
+.atas small{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.adegan{position:relative;overflow:hidden;background:#e9e2d6;user-select:none;-webkit-user-select:none}
+.adegan canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pegang{position:absolute;left:0;top:0;width:56px;height:56px;padding:0;border:0;border-radius:28px;background:none;touch-action:none;cursor:grab}.pegang.ketuk{cursor:pointer;border-radius:14px}
+.pegang:active{cursor:grabbing}.pegang[hidden]{display:none}
+.pegang:focus-visible{outline-color:#b10f3a}
+.judul-sampul{position:absolute;inset:22px 22px auto;color:#241812}
+.judul-sampul p{font-weight:600;font-size:15px}.judul-sampul h1{margin:6px 0 10px;font-size:clamp(34px,9.6vw,60px);line-height:1.02;letter-spacing:-.045em;font-weight:800;max-width:11ch;text-wrap:balance}
+.panel{display:flex;flex-direction:column;min-height:0;background:var(--surface);border-radius:22px 22px 0 0;margin-top:-20px;position:relative}
+.isi{flex:1;grid-auto-rows:max-content;overflow-y:auto;padding:22px 20px 10px;display:grid;gap:14px;align-content:start}
+.isi h2{font-size:23px;line-height:1.18;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.isi p{max-width:58ch}
+.kaki{padding:10px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:14px;border:0;font-weight:700;background:var(--primary);color:var(--on);flex:1}
+.btn.lewat{background:none;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--border)}
+.btn.balik{flex:none;width:50px;padding:0;background:var(--soft);color:var(--ink);font-size:20px}
+.hasil{padding:13px 15px;border-radius:14px;background:var(--ok-soft)}.hasil b:first-child{color:var(--ok)}
+.hasil.tidak{background:var(--no-soft)}.hasil.tidak b:first-child{color:var(--no)}
+.pilih{display:grid;gap:8px}.pilih>span{font-size:14px;font-weight:700;color:var(--muted)}
+.baris{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.baris button,.jawab button{min-height:48px;padding:6px 10px;border:0;border-radius:12px;background:var(--soft);font-weight:700}
+.baris small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.2}
+.baris button[aria-pressed=true]{background:var(--primary);color:var(--on)}.baris button[aria-pressed=true] small{color:inherit}
+.jawab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jawab button{padding:0 6px;font-size:18px;min-height:58px}.jawab.tumpuk{grid-template-columns:1fr}.jawab.tumpuk button{font-size:16px;min-height:50px;padding:8px 16px;text-align:left;line-height:1.3}
+.jawab button:disabled{cursor:default;color:var(--muted)}.jawab .benar:disabled{background:var(--ok-soft);color:var(--ok)}.jawab .salah:disabled{background:var(--no-soft);color:var(--no)}
+.hitung{display:flex;align-items:flex-end;gap:clamp(5px,1.8vw,9px);flex-wrap:wrap;font-weight:800;font-size:clamp(19px,5.6vw,23px);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.hitung span{display:grid}.hitung small{font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--muted)}.hitung em{font-style:normal;color:var(--muted);font-weight:600}
+.hitung .d{color:var(--primary)}.hitung .l{color:var(--lawan)}
+.misi{font-weight:700}.usai .arah,.usai .misi{display:none}.grafik{width:100%;max-width:460px;height:auto;aspect-ratio:320/168;display:block}@media(max-width:899px){.grafik{max-width:290px}}@media(max-width:899px) and (max-height:720px){.app:not(.mulai){grid-template-rows:auto minmax(205px,37%) minmax(0,1fr)}.isi{gap:11px;padding-top:18px}.isi h2{font-size:21px}}
+.grafik text{font:600 12px Jakarta,sans-serif;fill:var(--muted)}
+.ringkas{padding:0;list-style:none;display:grid;gap:12px}.ringkas li{padding-left:16px;border-left:4px solid var(--primary)}.ringkas b{display:block}
+.mulai{grid-template-rows:auto minmax(0,1fr) auto}.mulai .panel{margin-top:-20px}
+@media(min-width:900px){
+ .app{grid-template:auto minmax(0,1fr)/minmax(0,1.35fr) minmax(380px,1fr);padding:0 24px 24px;gap:0 20px}
+ .atas{grid-column:1/-1;padding:16px 0}.adegan{border-radius:24px}.panel,.mulai .panel{margin:0;border-radius:24px}.isi{padding:30px 30px 10px}.isi h2{font-size:29px}.kaki{padding:12px 30px 26px}.judul-sampul{inset:44px 48px auto}.judul-sampul h1{font-size:clamp(48px,5.4vw,70px)}
+ .mulai{grid-template:auto minmax(0,1fr) auto/1fr;gap:20px 0}.mulai .panel{flex-direction:row;align-items:center}.mulai .isi{padding:24px 30px}.mulai .kaki{flex:none;width:280px;padding:20px 30px 20px 0}
+}
+.btn.kecil{flex:none;min-height:44px;padding:0 18px;background:var(--soft);color:var(--ink)}.btn.kecil:disabled{opacity:.5;cursor:default}.btn.kecil.utama{background:var(--primary);color:var(--on)}.deret{display:flex;gap:8px;flex-wrap:wrap}
+.baris.tiga{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+.keluar{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:22px;line-height:1;background:var(--soft)}
+.lapis{position:absolute;inset:0;pointer-events:none;color:#241812}.lapis>*{pointer-events:auto}
+.kalimat{position:absolute;left:20px;right:20px;top:16px;text-align:center;font-weight:800;font-size:clamp(19px,5.4vw,24px);line-height:1.25;letter-spacing:-.02em;text-wrap:balance;pointer-events:none}.kalimat.besar{top:17%;font-size:clamp(23px,6.6vw,28px)}.kalimat i{font-style:normal;color:#a10b33}
+.balok{position:absolute;left:12px;right:12px;bottom:26px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px}
+.balok button{position:relative;border:solid transparent;border-width:14px 12px 10px;border-image-slice:44 40 32 40 fill;background:none;padding:7px 5px 6px;font-weight:800;font-size:17px;line-height:1.2;color:#2b1a0c;transition:transform .45s cubic-bezier(.5,0,.9,.5),opacity .4s .1s;border-radius:0;max-width:100%}
+.balok button small{display:block;font-size:12px;font-weight:700;color:#4c3320}
+.balok .jatuh{transform:translateY(160px) rotate(14deg);opacity:0;pointer-events:none}.balok .goyang{animation:goyang .4s}
+@keyframes goyang{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.balok button{transition:none}.balok .goyang{animation:none}}
+@media(min-width:900px){.kalimat{top:44px;font-size:32px}.kalimat.besar{top:24%;font-size:44px}.balok{bottom:13%;gap:10px 8px}.balok button{font-size:23px;border-width:19px 16px 14px;padding:10px 9px}.balok button small{font-size:14px}}
+@media(max-width:899px) and (max-height:720px){.kalimat{top:10px}.balok{bottom:24px}.balok button{font-size:15.5px;border-width:11px 10px 8px;padding:4px 4px}}
+.kbg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px}.kbg div{background:var(--soft);border-radius:12px;padding:6px 4px;text-align:center;font-size:13px;font-weight:700;line-height:1.25;color:var(--muted)}.kbg div.ya{background:var(--ok-soft);color:var(--ok)}.kbg div.tak{background:var(--no-soft);color:var(--no)}.kbs{display:block;height:84px;width:auto;max-width:100%;margin:0 auto}.jawab.tumpuk:has(.kbs){grid-template-columns:repeat(3,1fr)}.jawab.tumpuk:has(.kbs) button{text-align:center;padding:8px 4px}.kbs text{font:800 15px Jakarta,sans-serif;fill:#241812}#sebab{min-height:3em}.usai #sebab{display:none}@media(max-width:899px) and (max-height:720px){.kbs{height:70px}}</style></head><body>
+<main class="app mulai" id="app">
+ <header class="atas"><a class="keluar" href="/interaktif" aria-label="Keluar ke daftar materi">×</a><img src="/brand/garda-logo-192-v1.webp" alt="Garda Abdi Negara"><div class="maju" id="maju" aria-hidden="true"></div><small id="ke"></small></header>
+ <section class="adegan" id="adegan" aria-label="Peraga"><canvas id="c"></canvas><div class="lapis" id="lapis"></div>
+  <div class="judul-sampul" id="sampul"><p>Penalaran, jaring-jaring kubus</p><h1>Karton mana yang jadi kubus?</h1></div></section>
+ <section class="panel"><div class="isi" id="isi" aria-live="polite"></div><div class="kaki" id="kaki"></div></section>
+</main>
+<script nonce="__NONCE__">
+const META={"bagian": 6, "namaModul": "Penalaran 04 Gambar", "latar": ["#cfe5dd", "#cfe5dd", "#b5d3c8"]},KEMBALI="/interaktif",BENDA={};
+/* Mesin bersama materi interaktif. Tiap pelajaran mengisi: LANGKAH, lukis(t,dt), dan boleh ukurAdegan(). */
+const $=i=>document.getElementById(i),semua=q=>[...document.querySelectorAll(q)],tenang=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const koma=(n,d=1)=>{const s=(Math.round(n*10**d)/10**d).toFixed(d);return String(+s).replace("-","−").replace(".",",")},jepit=(v,a,b)=>Math.max(a,Math.min(b,v));
+for(const n in BENDA){const i=new Image;i.src=BENDA[n][0];BENDA[n].im=i}
+let langkah=0,beres=false,nilai={},demo=null;const skor=()=>Object.values(nilai).filter(Boolean).length;
+
+/* ---------- Adegan ---------- */
+const cv=$("c"),g=cv.getContext("2d");let W=0,H=0,HT=0,LEBAR=false; // H = tinggi yang terlihat; HT termasuk bagian di balik sudut panel
+
+function ukur(){const r=$("adegan").getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5);W=r.width;HT=r.height;LEBAR=innerWidth>=900;H=HT-(LEBAR?0:20);cv.width=W*d;cv.height=HT*d;g.setTransform(d,0,0,d,0,0);if(typeof ukurAdegan==="function")ukurAdegan()}
+/** Gambar benda; titik jangkarnya di (x,y), u = piksel layar untuk satu satuan benda. */
+function benda(n,x,y,u,o={}){const b=BENDA[n];if(!b||!b.im.complete||!b.im.width)return;const k=u/b[5];g.save();g.translate(x,y);if(o.putar)g.rotate(o.putar);if(o.pudar!=null)g.globalAlpha=o.pudar;g.drawImage(b.im,-b[3]*k,-b[4]*k,b[1]*k,b[2]*k);g.restore()}
+function bayang(x,y,rx,a=.22){g.save();g.translate(x,y);g.scale(1,.16);const q=g.createRadialGradient(0,0,0,0,0,rx);q.addColorStop(0,`rgba(40,22,10,${a})`);q.addColorStop(.6,`rgba(40,22,10,${a*.6})`);q.addColorStop(1,"rgba(40,22,10,0)");g.fillStyle=q;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()}
+function latar(garis,w=META.latar){g.clearRect(0,0,W,HT);g.fillStyle=w[0];g.fillRect(0,0,W,HT);if(garis<H){const q=g.createLinearGradient(0,garis,0,HT);q.addColorStop(0,w[1]);q.addColorStop(1,w[2]||w[1]);g.fillStyle=q;g.fillRect(0,garis,W,HT-garis);g.fillStyle="#0000000f";g.fillRect(0,garis,W,2)}}
+function tulis(s,x,y,u,o={}){g.font=`${o.tebal||800} ${u}px Jakarta,sans-serif`;g.textAlign=o.rata||"center";g.textBaseline="middle";g.fillStyle=o.warna||"#241812";g.fillText(s,x,y)}
+function panah(x1,x2,y,t,w){const a=Math.sign(x2-x1),p=Math.abs(x2-x1),h=Math.min(p,t*1.7),k=t*1.15*Math.max(.55,h/(t*1.7));g.fillStyle=w;g.beginPath();if(p>h){g.roundRect(Math.min(x1,x2-a*h*.9),y-t/2,p-h*.9,t,a>0?[t/2,0,0,t/2]:[0,t/2,t/2,0])}g.fill();g.beginPath();g.moveTo(x2,y);g.lineTo(x2-a*h,y-k);g.lineTo(x2-a*h,y+k);g.closePath();g.fill()}
+
+/* ---------- Pegangan dan sasaran ketuk ---------- */
+const PEG=[];let bingkai=0;
+/** o: label, arah "x"|"y"|"" (tanpa gambar), geser(x,y), lepas(ketuk), kunci(dx,dy), teks() */
+function gagang(o){const el=document.createElement("button"),h=Object.assign({arah:"x",x:0,y:0,aktif:false,pernah:false,el,pada:-1},o);let d=null;
+ el.type="button";el.className="pegang"+(o.arah===""&&!o.geser?" ketuk":"");el.setAttribute("aria-label",o.label);if(o.teks){el.setAttribute("role","slider");el.setAttribute("aria-valuemin",0);el.setAttribute("aria-valuemax",100)}el.hidden=true;$("adegan").append(el);
+ const pos=e=>{const r=$("adegan").getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);const[x,y]=pos(e);d={x:x-h.x,y:y-h.y,a:x,b:y,j:0};h.aktif=true};
+ el.onpointermove=e=>{if(!d)return;const[x,y]=pos(e);d.j=Math.max(d.j,Math.hypot(x-d.a,y-d.b));if(h.geser){h.pernah=true;h.geser(x-d.x,y-d.y)}};
+ el.onpointerup=el.onpointercancel=e=>{if(!d)return;const k=d.j<9&&e.type==="pointerup";d=null;h.aktif=false;h.lepas&&h.lepas(k)};
+ el.onkeydown=e=>{const q={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(q&&h.kunci){e.preventDefault();h.pernah=true;h.kunci(...q)}else if((e.key==="Enter"||e.key===" ")&&!h.geser&&h.lepas){e.preventDefault();h.lepas(true)}else if((e.key==="Escape"||e.key==="Home")&&h.batal)h.batal()};
+ el.onblur=()=>{if(!d&&h.batal)h.batal()};PEG.push(h);return h}
+/** Pasang pegangan di bingkai ini. Yang tidak dipasang otomatis tersembunyi. */
+function pasang(h,x,y,w=56,t=w){h.x=x;h.y=y;h.pada=bingkai;const s=h.el.style;s.transform=`translate(${x-w/2}px,${y-t/2}px)`;if(h.w!==w||h.t!==t){s.width=w+"px";s.height=t+"px";h.w=w;h.t=t}}
+function gambarGagang(h,t,arahIsyarat){const{x,y}=h,v=h.arah==="y";g.save();g.translate(x,y);if(v)g.rotate(Math.PI/2);g.fillStyle="#fff";g.beginPath();g.arc(0,0,21,0,7);g.fill();g.fillStyle="#b10f3a";g.beginPath();g.arc(0,0,16.5,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=2.8;g.lineCap=g.lineJoin="round";for(const s of[-1,1]){g.beginPath();g.moveTo(s*3.5,-5);g.lineTo(s*8.5,0);g.lineTo(s*3.5,5);g.stroke()}
+ if(arahIsyarat&&!h.pernah){const a=tenang?.5:(t/1100)%1;g.globalAlpha=1-a;panah(arahIsyarat*28,arahIsyarat*(50+a*26),0,6,"#b10f3a")}g.restore()}
+let lalu=0;
+function detik(t){const dt=Math.min(.04,(t-lalu)/1000||0);lalu=t;bingkai++;if(demo)demo(dt,t);const p=LANGKAH[langkah];p.tiap&&p.tiap(dt,t);lukis(t,dt);
+ for(const h of PEG){const s=h.pada===bingkai;if(h.el.hidden===s)h.el.hidden=!s;if(s&&h.teks){const v=h.teks();if(v!==h.v)h.el.setAttribute("aria-valuetext",h.v=v)}}requestAnimationFrame(detik)}
+
+/* ---------- Langkah ---------- */
+const rapat=h=>h.replace(/(\d) (N|kg|m\/s²|M|mL|L|mol|jam|hari|WIB|WITA|WIT)\b/g,"$1\u00a0$2").replace(/(\d) (m\/s²)/g,"$1\u00a0$2");
+const kotak=(j,t,no)=>rapat(`<div class="hasil${no?" tidak":""}"><b>${j}</b> ${t}</div>`);
+const gulung=()=>$("kabar")&&$("kabar").scrollIntoView({block:"nearest",behavior:tenang?"auto":"smooth"});
+const U=(label,isi,kelas="")=>`<span class="${kelas}"><small>${label}</small>${isi}</span>`,E=s=>`<em>${s}</em>`;
+const ganti=(id,h)=>{const e=$(id);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=rapat(h)}};
+function selesai(j,t){if(beres)return;beres=true;$("isi").classList.add("usai");$("kabar").innerHTML=kotak(j,t);kaki();gulung()}
+const soal=(judul,tanya,pilihan,siap,main)=>({soal:true,siap,isi:()=>`<h2>${judul}</h2><p>${tanya}</p><div class="jawab${pilihan.some(p=>p[0].length>11)?" tumpuk":""}">${pilihan.map((p,i)=>`<button type="button" data-j="${i}">${p[0]}</button>`).join("")}</div><div id="kabar"></div>`,
+ pasang(){semua("[data-j]").forEach(b=>b.onclick=()=>{const i=+b.dataset.j,ok=pilihan[i][2]===true;semua("[data-j]").forEach((x,k)=>{x.disabled=true;if(pilihan[k][2])x.className="benar"});if(!ok)b.className="salah";nilai[langkah]=ok;main&&main();beres=true;$("kabar").innerHTML=kotak(ok?"Benar.":"Belum tepat.",pilihan[i][1],!ok);kaki();gulung()})}});
+/** Langkah penutup: skor, ringkasan, dan arahan ke modul PDF. */
+const penutup=(siap,ringkas,lagi)=>({siap,isi:()=>{const n=LANGKAH.filter(l=>l.soal).length,s=skor();return`<h2>${s===n?"Semua soal benar.":`${s} dari ${n} soal benar.`}</h2><p>${s===n?"Kamu siap mengerjakan soal latihannya di modul.":"Ulangi bagian yang masih meleset."}${lagi?" "+lagi:""}</p><ul class="ringkas">${ringkas.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join("")}</ul><p>Lanjutkan ke bagian ${META.bagian} di modul PDF ${META.namaModul} untuk contoh dan soal yang lebih sulit.</p>`}});
+function kaki(){const n=langkah,akhir=n===LANGKAH.length-1;let h="";if(n>0)h+=`<button type="button" class="btn balik" id="balik" aria-label="Kembali">←</button>`;
+ h+=n===0?`<button type="button" class="btn" id="lanjut">Mulai</button>`:akhir?`<button type="button" class="btn${KEMBALI?" lewat":""}" id="lanjut">Ulangi dari awal</button>${KEMBALI?`<button type="button" class="btn" id="daftar">Selesai</button>`:""}`:beres?`<button type="button" class="btn" id="lanjut">Lanjut</button>`:`<button type="button" class="btn lewat" id="lanjut">Lewati</button>`;
+ $("kaki").innerHTML=h;$("lanjut").onclick=()=>buka(akhir?0:n+1);if($("balik"))$("balik").onclick=()=>buka(n-1);if($("daftar"))$("daftar").onclick=()=>location.assign(KEMBALI)}
+function buka(n){const p=LANGKAH[n],m=n===0;if(m)nilai={};langkah=n;beres=false;demo=null;$("lapis").innerHTML="";for(const h of PEG){h.aktif=false}p.siap&&p.siap();$("app").classList.toggle("mulai",m);$("sampul").hidden=!m;
+ $("isi").innerHTML=rapat(p.isi());$("isi").classList.remove("usai");$("isi").scrollTop=0;p.pasang&&p.pasang();kaki();const J=LANGKAH.length-1;$("maju").innerHTML=Array.from({length:J},(_,i)=>`<i class="${i<n?"ok":""}"></i>`).join("");$("ke").textContent=m?"":`${n} dari ${J}`;ukur()}
+/** Tombol pilihan dalam satu baris; d = nama data, daftar = [[kunci, tulisan, kecil]] */
+const pilihan=(judul,d,daftar,kelas="")=>`<div class="pilih"><span>${judul}</span><div class="baris ${kelas}">${daftar.map(([k,t,c])=>`<button type="button" data-${d}="${k}">${t}${c?`<small>${c}</small>`:""}</button>`).join("")}</div></div>`;
+const tandai=(d,v)=>semua(`[data-${d}]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[d]===String(v)));
+const saatTekan=(d,f)=>semua(`[data-${d}]`).forEach(b=>b.onclick=()=>f(b.dataset[d]));
+function jalankan(){new ResizeObserver(ukur).observe($("adegan"));buka(0);requestAnimationFrame(detik);document.fonts&&document.fonts.ready.then(ukur)}
+
+/* Karton = daftar sel [baris, kolom, huruf]. t: 0 datar, 1 tertutup. Gambar selalu di sisi luar, jadi karton dilipat ke bawah. */
+const RGB={A:[236,140,62],B:[70,137,200],C:[244,203,82],D:[92,170,116],E:[146,116,196],F:[200,44,84]},KRAF=[214,178,132],TBL=.055,JAUH=11;
+const SL=[[1,1,"B"],[1,0,"A"],[1,2,"C"],[1,3,"D"],[0,1,"E"],[2,2,"F"]];
+/* ---------- Hitungan ruang ---------- */
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sil=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sat=a=>{const p=Math.hypot(...a)||1;return a.map(v=>v/p)},halus=t=>t*t*(3-2*t),campur=(a,b,t)=>a+(b-a)*t;
+const qs=(x,y,z,s)=>{const k=Math.sin(s/2);return[x*k,y*k,z*k,Math.cos(s/2)]},qkali=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const qp=(q,v)=>{const t=sil(q,v).map(x=>2*x),c=sil(q,t);return[v[0]+q[3]*t[0]+c[0],v[1]+q[3]*t[1]+c[1],v[2]+q[3]*t[2]+c[2]]};
+const qtengah=(a,b,t)=>{let d=a.reduce((s,v,i)=>s+v*b[i],0);const k=d<0?-1:1;d=Math.min(1,Math.abs(d));const w=Math.acos(d),m=w<1e-4?1-t:Math.sin((1-t)*w)/Math.sin(w),n=w<1e-4?t:Math.sin(t*w)/Math.sin(w),q=a.map((v,i)=>v*m+k*b[i]*n),p=Math.hypot(...q);return q.map(v=>v/p)};
+/** Putaran yang membawa tiga arah tegak lurus A ke tiga arah B (keduanya harus sama arah putarnya). */
+function qtiga(A,B){const m=[0,1,2].map(i=>[0,1,2].map(j=>A.reduce((s,a,k)=>s+B[k][i]*a[j],0))),T=[1+m[0][0]-m[1][1]-m[2][2],1-m[0][0]+m[1][1]-m[2][2],1-m[0][0]-m[1][1]+m[2][2],1+m[0][0]+m[1][1]+m[2][2]],i=T.indexOf(Math.max(...T)),q=[[T[0],m[0][1]+m[1][0],m[0][2]+m[2][0],m[2][1]-m[1][2]],[m[0][1]+m[1][0],T[1],m[1][2]+m[2][1],m[0][2]-m[2][0]],[m[0][2]+m[2][0],m[1][2]+m[2][1],T[2],m[1][0]-m[0][1]],[m[2][1]-m[1][2],m[0][2]-m[2][0],m[1][0]-m[0][1],T[3]]][i],p=Math.hypot(...q);return q.map(v=>v/p)}
+/* ---------- Karton dan lipatannya ---------- */
+function rakitJaring(S0){const n=S0.map(([b,k,h],i)=>({b,k,h,i,anak:[],ayah:-1})),antre=[0],ada=new Set([0]);while(antre.length){const i=antre.shift();for(const[db,dk]of[[0,-1],[0,1],[-1,0],[1,0]]){const j=n.findIndex(p=>p.b===n[i].b+db&&p.k===n[i].k+dk);if(j>=0&&!ada.has(j)){ada.add(j);antre.push(j);n[j].ayah=i;n[j].db=db;n[j].dk=dk;n[i].anak.push(j)}}}
+ const J={n,urut:null},F=lipatan(J,1).map(p=>p.n.map(Math.round)),kunci=F.map(String);J.muka=F;J.ganda=kunci.flatMap((s,i)=>kunci.indexOf(s)<i?[kunci.indexOf(s),i]:[]);
+ J.lubang=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].filter(v=>!kunci.includes(String(v))&&!kunci.includes(String(v.map(x=>x||-0))));J.lubang=J.lubang.filter(v=>!F.some(f=>dot(f,v)>.9));
+ const bs=n.map(p=>p.b),ks=n.map(p=>p.k);J.pusat=[(Math.min(...ks)+Math.max(...ks))/2-n[0].k,-(Math.min(...bs)+Math.max(...bs))/2+n[0].b];return J}
+function lipatan(J,t){const s=Math.sin(t*Math.PI/2),c=Math.cos(t*Math.PI/2),R=[];const f=(i,o,ex,ey,n)=>{R[i]={o,ex,ey,n};for(const j of J.n[i].anak){const p=J.n[j],d=ex.map((v,k)=>v*p.dk-ey[k]*p.db),e=d.map((v,k)=>v*c-n[k]*s),m=n.map((v,k)=>v*c+d[k]*s);f(j,add(add(o,d,.5),e,.5),p.dk?e.map(v=>v*p.dk):ex,p.db?e.map(v=>-v*p.db):ey,m)}};f(0,[0,0,0],[1,0,0],[0,1,0],[0,0,1]);return R}
+const muka=(J,h)=>J.muka[J.n.findIndex(p=>p.h===h)],lawan=(J,h)=>J.n.find(p=>dot(J.muka[p.i],muka(J,h))<-.9).h;
+/** Bisakah kubus dari karton J tampak dengan sisi atas a, kiri b, kanan c? */
+const cocok=(J,a,b,c)=>dot(sil(muka(J,b),muka(J,c)),muka(J,a))>.9;
+const KI=[-.74,-.672,0],KA=[.672,-.74,0],AT=[0,0,1],hadap=(J,a,b,c)=>qtiga([muka(J,a),muka(J,b),muka(J,c)],[AT,KI,KA]);
+const berdua=(J,b,c)=>{const p=muka(J,b),r=muka(J,c);return qtiga([sil(p,r),p,r],[AT,KI,KA])};
+const tembus=(J,a)=>{const n=muka(J,a),m=J.muka.find(v=>Math.abs(dot(v,n))<.1),l=sat([-.87,-.38,.22]),z=sat(add(AT,l,-dot(AT,l)));return qtiga([n,m,sil(n,m)],[l,z,sil(l,z)])};
+function bolong(J,tumpuk){let B=null,k=-1;for(const a of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])for(const b of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(!dot(a,b)){const c=sil(a,b),L=v=>J.lubang.some(x=>dot(x,v)>.9),G=v=>dot(J.muka[J.ganda[0]],v)>.9,s=(L(b)||L(c)?4:L(a)?3:0)*(tumpuk?.1:1)+(G(b)||G(c)?2:G(a)?1:0)+dot(a,[0,0,1])*.5;if(s>k){k=s;B=qtiga([a,b,c],[AT,KI,KA])}}return B}
+/* ---------- Kamera ---------- */
+let S={},u=50,CX=0,CY=0,sf=.8,cf=.6,SK=[],kotakL=null;
+const P=v=>{const k=JAUH/(JAUH+v[1]*cf-v[2]*sf);return[CX+u*v[0]*k,CY-u*(v[1]*sf+v[2]*cf)*k]};
+const kemeja=(X,Y)=>{const a=(X-CX)/u,b=(CY-Y)/u,y=b*JAUH/(sf*JAUH-b*cf);return[a*(JAUH+y*cf)/JAUH,y]};
+const miring=t=>{const a=campur(.98,.6,halus(t));sf=Math.sin(a);cf=Math.cos(a)};
+const PUTIH=qs(0,0,1,.13);
+function atur(J,o={}){S=Object.assign({obj:(Array.isArray(J)?J:[J]).map(j=>({J:j,x0:0,x1:0})),t:0,tuju:0,laju:1,qD:PUTIH,qT:qs(0,0,1,.72),q:PUTIH,tali:false,bebas:false,merah:0,guncang:0,tusuk:null,p:0,busur:null,warna:null,pusat:null,ekstra:[],jadwal:[],sorot:null},o);G.pernah=PT.pernah=false;PT.x0=null}
+const nanti=(s,f)=>S.jadwal.push([s,f]);
+/** Titik-titik dunia semua karton pada lipatan t. */
+function pose(o,t,q){const R=lipatan(o.J,t*o.J.batas||t),c=[campur((S.pusat||o.J.pusat)[0],0,halus(t)),campur((S.pusat||o.J.pusat)[1],0,halus(t)),campur(0,-.5,halus(t))],x=campur(o.x0,o.x1,halus(t));let z=9;
+ const L=R.map((p,i)=>{let a=add(p.o,c,-1);if(S.merah&&i===o.J.ganda[1])a=add(a,p.n,.09*S.merah);const O=qp(q,a),ex=qp(q,p.ex),ey=qp(q,p.ey),n=qp(q,p.n),h=.488,V=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([r,s])=>add(add(O,ex,r*h),ey,s*h)),B=V.map(v=>add(v,n,-TBL));for(const v of[...V,...B])z=Math.min(z,v[2]);return{O,ex,ey,n,V,B,i,h:o.J.n[i].h}});
+ const g0=[x,0,-z+.01];for(const p of L){p.O=add(p.O,g0);p.V=p.V.map(v=>add(v,g0));p.B=p.B.map(v=>add(v,g0))}L.pusat=add(qp(q,[0,0,-.5-c[2]]),g0);return L}
+function skala(){const m=langkah===0,l=LEBAR?34:14;const B=kotakL=m?(LEBAR?[W*.5,W-46,40,H-40]:[16,W-16,178,H-22]):[l,W-l-(S.tali?(LEBAR?70:50):0),LEBAR?44:14,H-(LEBAR?44:14)];const Q=S.merah;S.merah=0;
+ SK=Array.from({length:13},(_,i)=>{const t=i/12;miring(t);u=1;CX=CY=0;const A=[];for(const o of S.obj){const L=pose(o,t,qtengah(S.qD,o.qT||S.qT,halus(t)));for(const p of L)A.push(...p.V.map(P));if(t>.7){const x=campur(o.x0,o.x1,halus(t)),r=.83;for(const v of[[x-r,0,.87],[x+r,0,.87],[x,-r*.6,.1],[x,0,1.72]])A.push(P(v))}}
+  for(const e of S.ekstra){const k=Math.max(0,1-t*1.8);A.push(P([e[0]*k,e[1]*k,0]))}if(S.nomor)for(const o of S.obj)A.push(P(tnomor(o,t,-.32)));
+  const X=A.map(a=>a[0]),Y=A.map(a=>a[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min((B[1]-B[0])/(x1-x0),(B[3]-B[2])/(y1-y0),LEBAR?190:140);return[k,(B[0]+B[1])/2-k*(x0+x1)/2,(B[2]+B[3])/2-k*(y0+y1)/2]});S.merah=Q}
+function kamera(t){const f=jepit(t,0,1)*12,i=Math.min(11,Math.floor(f)),k=f-i;[u,CX,CY]=[0,1,2].map(j=>campur(SK[i][j],SK[i+1][j],k));miring(t)}
+function ukurAdegan(){skala();kamera(S.t)}
+const tnomor=(o,t,g=0)=>[campur(o.x0,o.x1,halus(t)),campur(-o.J.tinggi/2-.36,-1.25,halus(t))+g,0];
+/* ---------- Menggambar ---------- */
+const warna=(w,k)=>`rgb(${w.map(v=>Math.round(jepit(k>1?v+(255-v)*(k-1):v*k,0,255))).join()})`;
+const isiP=(A,w)=>{g.fillStyle=w;g.beginPath();A.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+const luas=A=>A.reduce((s,[x,y],i)=>{const[a,b]=A[(i+1)%A.length];return s+x*b-a*y},0),depan=A=>luas(A)<-.5,CAH=sat([-.45,-.5,.95]);
+const SUDUT8=[];{const r=.11,h=.445;for(const[a,b,s]of[[1,-1,-90],[1,1,0],[-1,1,90],[-1,-1,180]])for(let i=0;i<=4;i++){const d=(s+i*22.5)*Math.PI/180;SUDUT8.push([a*(h-r)+Math.cos(d)*r,b*(h-r)+Math.sin(d)*r])}}
+function hurufDi(p,h,k=1){const w=[0,sf,cf],b=sat(add(w,p.n,-dot(w,p.n))),a=sil(b,p.n),o=add(p.O,p.n,.002),O=P(o),A=P(add(o,a,.1)),B=P(add(o,b,.1));g.save();g.transform((A[0]-O[0])/10,(A[1]-O[1])/10,-(B[0]-O[0])/10,-(B[1]-O[1])/10,O[0],O[1]);g.fillStyle="#fffaf2";g.beginPath();g.arc(0,0,29*k,0,7);g.fill();tulis(h,0,2,42*k);g.restore()}
+function lembar(p,w,cap){const dep=p.V.map(P),bel=p.B.map(P),l=v=>.66+.42*Math.max(0,dot(v,CAH));for(let i=0;i<4;i++){const j=(i+1)%4,Q=[dep[i],bel[i],bel[j],dep[j]];if(depan(Q)){const n=[-1,0,1,0],m=[p.ey,p.ex,p.ey,p.ex][i],s=[-1,1,1,-1][i];isiP(Q,warna([242,224,196],l(m.map(v=>v*s))*.93))}}
+ if(depan(dep)){isiP(dep,warna(w,l(p.n)*.8));const q=SUDUT8.map(([a,b])=>P(add(add(p.O,p.ex,a),p.ey,b)));isiP(q,warna(w,l(p.n)*1.06));if(cap){isiP(q,"rgba(190,0,30,.5)");g.strokeStyle="#fff";g.lineWidth=Math.max(2,u*.045);g.lineJoin="round";g.beginPath();q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke()}if(p.h)hurufDi(p,p.h)}
+ else{const r=[...bel].reverse();isiP(r,warna(KRAF,l(p.n.map(v=>-v))*.94));if(cap)isiP(r,"rgba(190,0,30,.4)")}}
+function urutkan(L){const e=[0,-JAUH*cf,JAUH*sf],s=(a,b)=>{const m=dot(a.n,add(e,a.O,-1))>0?1:-1;let x=0,y=0;for(const v of b.V){const d=m*dot(a.n,add(v,a.O,-1));x=Math.max(x,d);y=Math.min(y,d)}return x<.07&&y<-.02?-1:y>-.07&&x>.02?1:0};/* -1: b di belakang a */
+ const seb=(b,a)=>{const r=s(a,b);if(r)return r<0;const q=s(b,a);return q>0},jr=p=>Math.hypot(...add(p.O,e,-1)),sisa=[...L].sort((a,b)=>jr(b)-jr(a)),R=[];while(sisa.length){let i=sisa.findIndex(a=>!sisa.some(b=>b!==a&&seb(b,a)&&!seb(a,b)));R.push(sisa.splice(i<0?0:i,1)[0])}return R}
+function teduh(D){for(const[k,a]of[[1.05,.1],[1,.17]]){g.fillStyle=`rgba(20,58,48,${a})`;g.beginPath();for(const V of D){let A=V.map(v=>P([v[0]+v[2]*.42,v[1]+v[2]*.3,0]));if(luas(A)<0)A.reverse();const m=A.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]);A.forEach(([x,y],i)=>{x=m[0]+(x-m[0])*k;y=m[1]+(y-m[1])*k;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.fill()}}
+function meja(){latar(HT+9);const y0=-16,y1=26;for(let i=-11;i<11;i++){const x=i*1.25+.4,w=[[207,229,220],[199,223,213],[212,232,224],[195,220,210]][(i*7+88)%4];A=[P([x,y0/2,0]),P([x+1.25,y0/2,0]),P([x+1.25,y1,0]),P([x,y1,0])];if(Math.max(A[1][0],A[2][0])<0||Math.min(A[0][0],A[3][0])>W)continue;isiP(A,warna(w,1));g.strokeStyle="#7fae9d66";g.lineWidth=Math.max(1,u*.025);g.beginPath();g.moveTo(...P([x,y0/2,0]));g.lineTo(...P([x,y1,0]));g.stroke();g.strokeStyle="#8fbcac3a";g.lineWidth=1;for(const k of[.3,.7]){g.beginPath();for(let j=0;j<=16;j++){const y=y0/2+j*1.3,q=P([x+1.25*k+Math.sin(y*1.3+i*2+k*9)*.05,y,0]);j?g.lineTo(...q):g.moveTo(...q)}g.stroke()}}
+ const q=g.createRadialGradient(W*(langkah===0&&LEBAR?.72:.45),H*.4,H*.1,W/2,H/2,Math.max(W,H)*.85);q.addColorStop(0,"#ffffff66");q.addColorStop(.5,"#ffffff00");q.addColorStop(1,"#3f7a682e");g.fillStyle=q;g.fillRect(0,0,W,HT);if(langkah===0){const k=LEBAR?g.createLinearGradient(0,0,W*.6,0):g.createLinearGradient(0,0,0,220);k.addColorStop(0,"#d9ebe4");k.addColorStop(.7,"#d9ebe4cc");k.addColorStop(1,"#d9ebe400");g.fillStyle=k;g.fillRect(0,0,W,HT)}}
+function garis2(a,b,w,t){g.strokeStyle=w;g.lineWidth=t;g.lineCap="round";g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+/* tusuk: batang menembus dari sisi a ke lawannya; bolanya memuat huruf supaya kedua ujung terbaca */
+function batang(L,o,depanSaja){const a=L.find(p=>p.h===S.tusuk),b=L.find(p=>p.h===lawan(o.J,S.tusuk)),off=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>add(a.ex.map(v=>v*.3*i),a.ey,.3*j)).sort((x,y)=>y[2]+y[1]*.5-x[2]-x[1]*.5)[0],p=jepit(S.p,0,1);for(const[q,d,k]of[[a,campur(1.4,.5,Math.min(1,p*2)),1],[b,.72,jepit(p*2-1,0,1)]]){if(!k)continue;const dep=depan(q.V.map(P));if(dep!==depanSaja)continue;const x=add(add(L.pusat,off),q.n,.5),y=add(x,q.n,Math.max(.03,d*k)),A=P(x),B=P(y),r=Math.max(14,u*.17)*campur(.5,1,k);garis2(A,B,"#8a5a2c",u*.085);garis2(A,B,"#d9a566",u*.045);const m=g.createRadialGradient(B[0]-r*.35,B[1]-r*.4,1,B[0],B[1],r);m.addColorStop(0,"#fff");m.addColorStop(1,"#f0d9b8");g.fillStyle="#7a4d1e";g.beginPath();g.arc(B[0],B[1],r+1.5,0,7);g.fill();g.fillStyle=m;g.beginPath();g.arc(B[0],B[1],r,0,7);g.fill();if(k>.6)tulis(q.h,B[0],B[1]+1,r*1.15,{warna:"#a10b33"})}}
+/* panah melingkar searah jarum jam di titik sudut tempat tiga sisi bertemu */
+function busur(L){const F=S.busur.map(h=>L.find(p=>p.h===h));if(!F.every(p=>dot(p.n,[0,-cf,sf])>.24))return;const c=P(F.reduce((s,p)=>add(s,p.n,.5),L.pusat)),A=F.map(p=>{const q=P(p.O);return Math.atan2(q[1]-c[1],q[0]-c[0])});let b=A[2];while(b<A[0])b+=2*Math.PI;const r=u*.2;for(const[w,t]of[["#fff",u*.085+4],["#241812",u*.075]]){g.strokeStyle=w;g.lineWidth=t;g.lineCap="round";g.beginPath();g.arc(c[0],c[1],r,A[0],b-.35);g.stroke();const e=b-.2,x=c[0]+Math.cos(e)*r,y=c[1]+Math.sin(e)*r,k=u*.13+(w==="#fff"?3:0);g.save();g.translate(x,y);g.rotate(e+Math.PI/2);g.fillStyle=w;g.beginPath();g.moveTo(k,0);g.lineTo(-k*.7,-k*.9);g.lineTo(-k*.7,k*.9);g.closePath();g.fill();g.restore()}}
+const wr=h=>S.warna?S.warna[h]||[236,226,208]:RGB[h]||RGB["ABCDEF"[+h-1]]||[236,226,208];
+/* ---------- Pegangan ---------- */
+const ty=()=>[LEBAR?84:44,H-(LEBAR?70:40)],tx=()=>W-(LEBAR?56:34);
+const G=gagang({label:"Tali pengangkat karton",arah:"y",teks:()=>`Terlipat ${Math.round(S.t*100)} persen`,geser(x,y){const[a,b]=ty();S.t=S.tuju=jepit((y-a)/(b-a),0,1)},lepas(){if(S.t>.8)S.tuju=1},kunci(dx,dy){S.t=S.tuju=jepit(S.t+(dy||dx)*.1,0,1)}});
+const putarkan=(a,b)=>{S.q=qkali(qkali(qs(0,0,1,a),qs(1,0,0,b)),S.q);S.qT=S.q;S.diam=0};
+const PT=gagang({label:"Putar kubus",arah:"",geser(x,y){if(S.kunciT!=null)return;if(!PT.x0)PT.x0=[PT.x,PT.y];putarkan((x-PT.x0[0])*.0115,(y-PT.x0[1])*.0115);PT.x0=[x,y]},lepas(){PT.x0=null},kunci(dx,dy){putarkan(dx*.2,dy*.2)}});
+const PK=[0,1,2,3,4,5].map(i=>gagang({arah:"",label:`Sisi ${"BACDEF"[i]}`,lepas(k){if(k&&S.pilih)S.pilih("BACDEF"[i])}}));
+/* langkah menyusun: kartu F diseret ke tempat bertitik */
+const LIMA=SL.slice(0,5),TEMPAT=[[0,0],[0,2],[0,3],[1,-1],[1,4],[2,0],[2,1],[2,2],[2,3]],RUMAH=[0,4.35];
+const kelokal=(b,k)=>qp(S.qD,[k-1-S.pusat[0],1-b-S.pusat[1],0]);
+const PF=gagang({arah:"",label:"Kartu F, geser ke tempat bertitik",geser(x,y){if(S.sibuk)return;const v=qp([-S.qD[0],-S.qD[1],-S.qD[2],S.qD[3]],[...kemeja(x,y+u*.2),0]);S.f=[1-v[1]-S.pusat[1],v[0]+1+S.pusat[0]];S.angkat=true;S.dekat=TEMPAT.findIndex(([b,k])=>Math.hypot(b-S.f[0],k-S.f[1])<.62)},lepas(){if(S.sibuk)return;S.angkat=false;const i=S.dekat;S.dekat=-1;if(i>=0)coba(i);else S.f=[...RUMAH]},kunci(dx,dy){if(S.sibuk)return;S.no=((S.no==null?-1:S.no)+(dx+dy)+9)%9;S.f=[...TEMPAT[S.no]];S.jadwal=[];nanti(1.1,()=>coba(S.no))}});
+const JENIS=i=>TEMPAT[i][0]===2?["Berhasil. Keenam sisinya tertutup.",1]:TEMPAT[i][0]===1?["Gagal. Lima sebaris membuat persegi pertama dan kelima bertumpuk.",0]:i<2?["Gagal. Ada kotak 2 × 2, jadi F berebut tempat dengan E.",0]:["Gagal. F dan E di sisi yang sama, jadi bertumpuk.",0];
+function coba(i){const J=rakitJaring([...LIMA,[...TEMPAT[i],"F"]]),[teks,ok]=JENIS(i);S.sibuk=true;S.f=[...TEMPAT[i]];S.obj=[{J,x0:0,x1:0}];J.batas=ok?1:.96;S.qT=ok?hadap(J,"B",...pasangan(J)):bolong(J,true);S.qU=null;S.sebab="";skala();nanti(.15,()=>S.tuju=1);
+ nanti(1.35,()=>{S.sebab=teks;S.kena[i]=ok;if(!ok){S.merah=1;S.guncang=1}});if(!ok)nanti(2.7,()=>{S.qU=bolong(J)});nanti(ok?2.5:4.3,()=>{S.merah=0;S.qU=null;S.qT=S.q;skala();S.tuju=0});nanti(ok?3.6:5.4,()=>{S.obj=[{J:DASAR,x0:0,x1:0}];S.f=[...RUMAH];S.sibuk=false;S.usai=S.kena.filter(x=>x===1).length===4})}
+const pasangan=J=>{const f=muka(J,"F"),s=J.n.map(p=>p.h).find(h=>dot(sil(f,muka(J,h)),muka(J,"B"))>.9);return s?["F",s]:["A","E"]};
+const DASAR=rakitJaring(LIMA);
+/* ---------- Bingkai ---------- */
+function lukis(t,dt){
+ if(S.jadwal.length){const J=S.jadwal;for(const j of J)j[0]-=dt;S.jadwal=J.filter(j=>j[0]>0);J.filter(j=>j[0]<=0).forEach(j=>j[1]())}
+ if(langkah===0){const q=(t/1000+1.6)%8;S.t=tenang?1:q<1?0:q<3?(q-1)/2:q<6?1:q<7.4?1-(q-6)/1.4:0;S.qT=qs(0,0,1,.72+(q>3?halus(jepit((q-3)/2.6,0,1))*Math.PI/2:0));S.tuju=S.t}
+ const v=S.tuju>S.t?S.laju:1.25;S.t+=jepit(S.tuju-S.t,-dt*v,dt*v);
+ if(S.qU)S.qT=qtengah(S.qT,S.qU,Math.min(1,dt*6));const s=halus(S.t);if(S.t<.999)S.q=qtengah(S.qD,S.qT,s);else S.q=qtengah(S.q,S.qT,Math.min(1,dt*(langkah?6:99)));
+ if(S.tusuk&&S.t>.99)S.p=Math.min(1,S.p+dt*1.3);S.guncang=Math.max(0,S.guncang-dt*2);kamera(S.t);if(S.guncang)CX+=Math.sin(t/22)*5*S.guncang;
+ meja();
+ /* tempat bertitik */
+ if(S.kena&&S.t<.3){const a=1-S.t/.3;g.save();g.globalAlpha=a;TEMPAT.forEach(([b,k],i)=>{const A=[[-.4,-.4],[.4,-.4],[.4,.4],[-.4,.4]].map(([x,y])=>P(kelokal(b-y,k+x))),n=S.kena[i],c=P(kelokal(b,k));if(S.sibuk&&S.f[0]===b&&S.f[1]===k)return;isiP(A,n===1?"#3f9a5b66":n===0?"#b8322a2e":S.dekat===i?"#b10f3a44":"#ffffff66");g.strokeStyle=n===1?"#20733b":n===0?"#a5362c":S.dekat===i?"#b10f3a":"#4f8573";g.lineWidth=S.dekat===i?3:2;g.setLineDash([5,4]);g.beginPath();A.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke();g.setLineDash([]);if(n!=null){const r=u*.13;g.lineWidth=Math.max(3,u*.07);g.lineCap=g.lineJoin="round";g.beginPath();if(n){g.moveTo(c[0]-r,c[1]);g.lineTo(c[0]-r*.2,c[1]+r*.8);g.lineTo(c[0]+r*1.1,c[1]-r*.8)}else{g.moveTo(c[0]-r,c[1]-r*.8);g.lineTo(c[0]+r,c[1]+r*.8);g.moveTo(c[0]+r,c[1]-r*.8);g.lineTo(c[0]-r,c[1]+r*.8)}g.stroke()}});g.restore()}
+ const D=S.obj.map(o=>[o,pose(o,S.t,o.qT?qtengah(S.qD,o.qT,s):S.q)]);teduh(D.flatMap(([,L])=>L.map(p=>p.V)));
+ for(const[o,L]of D){if(S.tusuk&&S.t>.99)batang(L,o,false);const M=o.J.ganda;for(const p of urutkan(L))lembar(p,wr(p.h||"ABCDEF"[p.i]),S.merah>.5&&M.includes(p.i));if(S.tusuk&&S.t>.99)batang(L,o,true);if(S.busur&&S.t>.99)busur(L);
+  if(S.nomor){const a=P(tnomor(o,S.t)),i=S.obj.indexOf(o);tulis(i+1,a[0],a[1],LEBAR?26:19)}}
+ const L=D[0][1];
+ if(S.kena&&!S.sibuk&&!S.usai&&!beres){const[b,k]=S.f,z=S.angkat?.3:.06,o=add(kelokal(b,k),[0,0,z]),ex=qp(S.qD,[1,0,0]),ey=qp(S.qD,[0,1,0]),V=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([r,s])=>add(add(o,ex,r*.488),ey,s*.488)),p={O:o,ex,ey,n:[0,0,1],V,B:V.map(v=>add(v,[0,0,-TBL])),h:"F",i:5};teduh([V]);lembar(p,RGB.F);const c=P(o);pasang(PF,c[0],c[1],Math.max(44,u*.9),Math.max(44,u*.8));if(!PF.pernah&&!tenang){const a=(t/1100)%1;g.globalAlpha=1-a;g.strokeStyle="#b10f3a";g.lineWidth=3;g.beginPath();g.arc(c[0],c[1],u*(.5+a*.35),0,7);g.stroke();g.globalAlpha=1}}
+ if(S.sorot&&S.t<.05&&!beres){const p=L.find(p=>p.h===S.sorot),q=SUDUT8.map(([a,b])=>P(add(add(p.O,p.ex,a*1.1),p.ey,b*1.1)));g.strokeStyle="#b10f3a";g.lineWidth=(tenang?4:4+1.5*Math.sin(t/220));g.lineJoin="round";g.beginPath();q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke();
+  if(!S.sibuk)L.forEach((p,i)=>{if(p.h!==S.sorot&&!S.ketemu[p.h]){const c=P(p.O);pasang(PK[i],c[0],c[1],Math.max(44,u*.9),Math.max(40,u*.75))}})}
+ if(S.tali&&!beres){const c=P(L[0].O),[a,b]=ty(),x=tx(),y=campur(a,b,S.t);g.strokeStyle="#7c5a34";g.lineWidth=2;g.beginPath();g.moveTo(c[0],c[1]-u*.18);g.lineTo(c[0],-4);g.moveTo(x,-4);g.lineTo(x,y);g.stroke();g.fillStyle="#7c5a34";g.beginPath();g.arc(c[0],c[1]-u*.18,4,0,7);g.fill();garis2([x,y+30],[x,b+26],"#4f857355",3);pasang(G,x,y);gambarGagang(G,t,1)}
+ if((S.bebas||(beres&&S.tali))&&S.t>.99){const c=P(L.pusat),r=Math.min(u*2,H*.96,W*.9);pasang(PT,c[0],c[1],r,r);PT.el.style.borderRadius="50%";if(!PT.pernah){const y=c[1],d=u*.98,a=tenang?6:6+5*Math.sin(t/260);for(const k of[-1,1])panah(c[0]+k*d,c[0]+k*(d+18+a),y,6,"#b10f3a")}}
+}
+/* ---------- Gambar kubus kecil di panel ---------- */
+const kbs=(a,b,c)=>{const f=(h,p,x,y,k)=>`<path d="${p}" fill="${warna(RGB[h],k)}" stroke="#fffaf2" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="11.5" fill="#fffaf2"/><text x="${x}" y="${y+5.5}" text-anchor="middle">${h}</text>`;return`<svg class="kbs" viewBox="0 0 92 100" role="img" aria-label="Kubus: atas ${a}, kiri ${b}, kanan ${c}">${f(a,"M46 3L88 26L46 49L4 26Z",46,26,1.08)}${f(b,"M4 26L46 49V97L4 74Z",25,61,1)}${f(c,"M88 26L46 49V97L88 74Z",67,61,.84)}</svg>`};
+const JS=rakitJaring(SL),TIRU=[["E","A","B"],["E","B","A"],["D","C","F"]];
+const tampak=([a,b,c])=>{const f=h=>qp(S.q,muka(JS,h)),A=f(a),B=f(b),C=f(c),m=[0,-cf,sf],w=[0,sf,cf];return[A,B,C].every(v=>dot(v,m)>.24)?dot(A,w)>.5&&dot(A,w)>dot(B,w)&&dot(A,w)>dot(C,w)&&B[0]<-.25&&C[0]>.25?2:1:0};
+const N1=rakitJaring([[0,1,"2"],[0,0,"1"],[0,2,"3"],[1,2,"4"],[1,3,"5"],[1,4,"6"]]);
+const tiga=[[[2,1],[0,1],[1,1],[3,1],[4,1],[1,0]],[[1,1],[1,0],[0,0],[2,1],[3,1],[3,2]],[[1,0],[0,0],[2,0],[3,0],[0,1],[2,1]]].map(s=>{const J=rakitJaring(s.map(([b,k])=>[b,k,""]));J.batas=J.ganda.length?.96:1;J.tinggi=Math.max(...s.map(p=>p[0]))+1;J.lebar=Math.max(...s.map(p=>p[1]))+1;return J});
+const PAS={A:[226,86,86],C:[226,86,86],B:[70,137,200],D:[70,137,200],E:[244,203,82],F:[244,203,82]};
+const ulangPas=()=>{S.warna={};for(const h in S.ketemu)S.warna[h]=PAS[h]};
+function tebak(h){if(S.sibuk)return;const a=S.sorot,l=lawan(JS,a),ok=h===l;S.sibuk=true;S.qT=ok?tembus(JS,a):berdua(JS,a,h);skala();S.tuju=1;if(ok){S.tusuk=a;S.p=0;nanti(2.1,()=>{S.ketemu[a]=S.ketemu[h]=1;ulangPas();S.pesan=`Batangnya masuk di ${a} dan tembus di ${h}. Tepat.`});nanti(3.6,()=>{S.tusuk=null;S.qT=S.q;const n=["A","B","E"].find(x=>!S.ketemu[x]);if(!n){S.tamat=true;S.tusuk=a;return}skala();S.tuju=0;nanti(1,()=>{S.sorot=n;S.sibuk=false})})}
+ else{S.warna={...S.warna,[a]:[200,44,84],[h]:[200,44,84]};nanti(1.2,()=>S.pesan=`${a} dan ${h} terlihat bersama, jadi keduanya bersebelahan, bukan berhadapan.`);nanti(3.6,()=>{S.qT=S.q;ulangPas();skala();S.tuju=0;nanti(1,()=>S.sibuk=false)})}}
+const LANGKAH=[
+{siap:()=>atur(JS),isi:()=>`<p>Kamu akan melipat karton menjadi kubus, menusuknya, lalu menjawab empat soal. Ada 9 langkah pendek.</p>`},
+{siap:()=>atur(JS,{tali:true}),isi:()=>`<h2>Angkat kartonnya dengan tali</h2><p class="arah">Tarik bulatan merah ke bawah. Karton terangkat dan sisinya terlipat.</p><p class="misi">Tugasmu: tebak dulu huruf yang berakhir di bawah, lalu lipat sampai tertutup.</p><div id="kabar"></div>`,
+ tiap(){if(S.t>=.995&&!G.aktif&&!beres){selesai("Kubusnya tertutup, dan D ada di bawah.","Karton datar yang bisa dilipat menjadi bangun ruang disebut <b>jaring-jaring</b>. Jaring kubus selalu enam persegi. Putar kubusnya untuk melihat D.")}}},
+{siap:()=>{atur(DASAR,{pusat:[.675,0],qD:qs(0,0,1,.05),kena:Array(9).fill(null),f:[...RUMAH],dekat:-1,sebab:"",laju:1});S.ekstra=[[-3.18,1.5],[3.18,1.5],[-3.18,-1.5],[3.18,-1.5]].map(([x,y])=>qp(S.qD,[x,y,0]))},isi:()=>`<h2>Di mana persegi keenam harus menempel?</h2><p class="arah">Seret kartu F ke salah satu tempat bertitik. Kartonnya langsung dilipat.</p><p class="misi" id="misi"></p><p id="sebab"></p><div id="kabar"></div>`,
+ tiap(){const n=S.kena.filter(x=>x===1).length;ganti("misi",`Tugasmu: temukan empat tempat yang berhasil. ${n?`Sudah ${n}.`:""}`);ganti("sebab",S.sebab);if(S.usai)selesai("Keempatnya ada di seberang E.","Di sisi yang sama dengan E, F <b>menimpa</b> E. Di ujung, barisnya jadi <b>lima sebaris</b>, sehingga persegi pertama dan kelima bertumpuk.")}},
+soal("Karton mana yang bisa jadi kubus?","Bayangkan melipatnya. Cuma satu yang tertutup rapat.",[["Karton 1","Lima persegi sebaris membuat yang pertama dan kelima bertumpuk. Yang bisa <b>karton 2</b>."],["Karton 2","Susunan bertangga ini tidak punya kotak 2 × 2, lima sebaris, atau dua persegi di sisi yang sama.",true],["Karton 3","Dua perseginya menempel di sisi yang sama dari baris empat, jadi bertumpuk. Yang bisa <b>karton 2</b>."]],()=>{atur(tiga,{nomor:true,qD:qs(0,0,1,0),qT:qs(0,0,1,.72)});const l=tiga.map(j=>j.lebar),T=l[0]+l[1]+l[2]+1.7;let x=-T/2;S.obj.forEach((o,i)=>{o.x0=x+l[i]/2;x+=l[i]+.85;o.x1=(i-1)*2.1;if(o.J.ganda.length)o.qT=bolong(o.J)})},()=>{S.tuju=1;nanti(1.15,()=>{S.merah=1;S.guncang=1})}),
+{siap:()=>{atur(JS,{sorot:"A",ketemu:{},warna:{},pesan:"",laju:1.1});S.pilih=tebak},isi:()=>`<h2>Kalau ditusuk, tembus di mana?</h2><p class="arah">Sisi bergaris merah akan ditusuk sampai tembus ke sisi di seberangnya.</p><p class="misi" id="misi"></p><p id="sebab"></p><div id="kabar"></div>`,
+ tiap(){ganti("misi",`Tugasmu: ketuk sisi yang berhadapan dengan ${S.sorot}.`);ganti("sebab",S.pesan);if(S.tamat)selesai("A dengan C, B dengan D, E dengan F.","Pada satu baris lurus, dua sisi yang <b>dipisahkan satu persegi</b> pasti berhadapan. Sisi yang tersisa, E dan F, menjadi pasangan terakhir.")}},
+soal("Angka berapa yang berhadapan dengan 2?","Jaring ini akan dilipat menjadi kubus.",[["1","1 dan 2 bersebelahan, jadi terlihat bersama. 1 berhadapan dengan 3, 4 dengan 6, dan sisanya 2 dengan <b>5</b>."],["4","4 berhadapan dengan 6 karena dipisahkan satu persegi. Yang tersisa untuk 2 adalah <b>5</b>."],["5","Selang satu: 1 dengan 3, 4 dengan 6. Yang tersisa hanya 2 dan 5.",true]],()=>atur(N1),()=>{S.qT=tembus(N1,"2");S.tusuk="2";S.p=0;skala();S.tuju=1}),
+{siap:()=>{atur(JS,{t:1,tuju:1,bebas:true,tiru:[0,null,0],diam:0});S.q=S.qT=qkali(qs(1,0,0,.25),qkali(qs(0,0,1,-1.75),hadap(JS,"E","A","B")))},isi:()=>`<h2>Satu gambar ini mustahil</h2><p class="arah">Putar kubusmu dengan menggesernya. Yang dicocokkan letak hurufnya, bukan miringnya.</p><p class="misi" id="misi"></p><div class="kbg" id="tiru"></div><div id="kabar"></div>`,
+ tiap(dt){const n=S.tiru[0]+S.tiru[2];ganti("misi",S.kunciT!=null?"Sama persis.":`Tugasmu: tiru dua gambar yang bisa dibuat. ${n?"Kurang satu.":""}`);ganti("tiru",TIRU.map((k,i)=>`<div class="${S.tiru[i]?"ya":beres&&i===1?"tak":""}">${kbs(...k)}${S.tiru[i]?"Bisa":beres&&i===1?"Mustahil":"Gambar "+(i+1)}</div>`).join(""));
+  if(S.kunciT!=null||beres)return;const i=TIRU.findIndex((k,j)=>!S.tiru[j]&&tampak(k)===2);S.tahan=i>=0?(S.tahan||0)+dt:0;if(S.tahan>.25){const[a,b,c]=TIRU[i];S.kunciT=i;S.tiru[i]=1;S.qT=hadap(JS,a,b,c);S.bebas=false;S.busur=[b,a,c];PT.x0=null;nanti(1.5,()=>{S.kunciT=null;S.bebas=true;if(S.tiru[0]+S.tiru[2]===2){selesai("Gambar 2 adalah bayangan cermin.","Baca tiga sisi di satu sudut <b>searah jarum jam</b>. Di jaring dan di kubusmu urutannya A, E, B. Di gambar 2 urutannya A, B, E.")}else S.busur=null})}}},
+soal("B, C, dan F bertemu di satu sudut","Dibaca searah jarum jam pada kubus, urutannya apa?",[["B, C, F","Di jaring, kelilingi sudut itu searah jarum jam: B, C, F. Di kubusnya sama.",true],["B, F, C","Itu urutan melawan arah jarum jam, yaitu bayangan cerminnya. Yang benar <b>B, C, F</b>."],["Keduanya","Memutar kubus tidak mengubah urutannya. Hanya cermin yang membaliknya, jadi hanya <b>B, C, F</b>."]],()=>atur(JS),()=>{S.qT=hadap(JS,"C","B","F");S.busur=["B","C","F"];skala();S.tuju=1}),
+soal("Kubus mana yang bisa dibuat?","Periksa yang berhadapan dulu, baru arah putarnya.",[[kbs("E","A","C"),"A dan C berhadapan, jadi tidak pernah terlihat bersama. Yang bisa <b>kubus kedua</b>."],[kbs("E","B","C"),"Tidak ada yang berhadapan, dan urutan B, E, C searah jarum jam sama dengan di jaring.",true],[kbs("E","C","B"),"Arah putarnya terbalik. Di jaring B, E, C, di sini B, C, E. Yang bisa <b>kubus kedua</b>."]],()=>atur(JS),()=>{S.qT=hadap(JS,"E","B","C");S.busur=["B","E","C"];skala();S.tuju=1}),
+penutup(()=>atur(JS,{t:1,tuju:1,bebas:true,q:qs(0,0,1,.72)}),[["Yang pasti gagal","Lima sebaris, kotak 2 × 2, atau dua di sisi yang sama dari baris empat."],["Yang berhadapan","Selang satu pada baris lurus, dan tidak pernah terlihat bersama."],["Arah putarnya","Tiga sisi di satu sudut, dibaca searah jarum jam, urutannya sama di jaring dan kubus."]])];
+
+jalankan();
+</script></body></html>

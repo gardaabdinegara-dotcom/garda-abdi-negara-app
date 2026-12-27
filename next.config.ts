@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     "/baca/*": ["materi-pdf/*.pdf"],
     "/baca/*/berkas": ["materi-pdf/*.pdf"],
     "/program": ["materi-pdf/*.pdf"],
+    "/interaktif/*": ["materi-interaktif/*.html"],
   },
   async headers() {
     // Header keamanan tetap untuk semua respons; CSP dengan nonce dipasang di src/proxy.ts.

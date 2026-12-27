@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kotak mana yang paling muat?, Peraga Interaktif Garda</title>
+<link rel="icon" href="/brand/garda-favicon-v1.ico">
+<style nonce="__NONCE__">
+@font-face{font-family:Jakarta;src:url(/brand/jakarta-latin.woff2) format("woff2");font-weight:200 800}
+:root{color-scheme:light;--bg:#fbf6f3;--surface:#fff;--soft:#f8ede9;--ink:#2a0f15;--muted:#6e5559;--border:#e0cbc5;--primary:#b10f3a;--on:#fff;--primary-soft:#fce4df;--ok:#25703a;--ok-soft:#e2f3e3;--no:#a63c06;--no-soft:#fdeadb;--lawan:#1f5f9e;--track:#f1e4df}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14090c;--surface:#1f1115;--soft:#2b171c;--ink:#fdefec;--muted:#c0a5a6;--border:#4d3038;--primary:#ff8397;--on:#2b0610;--primary-soft:#451c28;--ok:#93d6a0;--ok-soft:#17351f;--no:#ffa06e;--no-soft:#472413;--lawan:#8cc3f0;--track:#332027}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Jakarta,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-ligatures:no-contextual}
+h1,h2,p,ul{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(240px,44%) minmax(0,1fr);max-width:1240px;margin:auto}
+.atas{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.atas img{width:34px;height:34px}
+.maju{flex:1;display:flex;gap:4px}.maju i{flex:1;height:6px;border-radius:6px;background:var(--track);overflow:hidden}.maju i.ok{background:var(--primary)}
+.atas small{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.adegan{position:relative;overflow:hidden;background:#e9e2d6;user-select:none;-webkit-user-select:none}
+.adegan canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pegang{position:absolute;left:0;top:0;width:56px;height:56px;padding:0;border:0;border-radius:28px;background:none;touch-action:none;cursor:grab}.pegang.ketuk{cursor:pointer;border-radius:14px}
+.pegang:active{cursor:grabbing}.pegang[hidden]{display:none}
+.pegang:focus-visible{outline-color:#b10f3a}
+.judul-sampul{position:absolute;inset:22px 22px auto;color:#241812}
+.judul-sampul p{font-weight:600;font-size:15px}.judul-sampul h1{margin:6px 0 10px;font-size:clamp(34px,9.6vw,60px);line-height:1.02;letter-spacing:-.045em;font-weight:800;max-width:11ch;text-wrap:balance}
+.panel{display:flex;flex-direction:column;min-height:0;background:var(--surface);border-radius:22px 22px 0 0;margin-top:-20px;position:relative}
+.isi{flex:1;grid-auto-rows:max-content;overflow-y:auto;padding:22px 20px 10px;display:grid;gap:14px;align-content:start}
+.isi h2{font-size:23px;line-height:1.18;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.isi p{max-width:58ch}
+.kaki{padding:10px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:14px;border:0;font-weight:700;background:var(--primary);color:var(--on);flex:1}
+.btn.lewat{background:none;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--border)}
+.btn.balik{flex:none;width:50px;padding:0;background:var(--soft);color:var(--ink);font-size:20px}
+.hasil{padding:13px 15px;border-radius:14px;background:var(--ok-soft)}.hasil b:first-child{color:var(--ok)}
+.hasil.tidak{background:var(--no-soft)}.hasil.tidak b:first-child{color:var(--no)}
+.pilih{display:grid;gap:8px}.pilih>span{font-size:14px;font-weight:700;color:var(--muted)}
+.baris{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.baris button,.jawab button{min-height:48px;padding:6px 10px;border:0;border-radius:12px;background:var(--soft);font-weight:700}
+.baris small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.2}
+.baris button[aria-pressed=true]{background:var(--primary);color:var(--on)}.baris button[aria-pressed=true] small{color:inherit}
+.jawab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jawab button{padding:0 6px;font-size:18px;min-height:58px}.jawab.tumpuk{grid-template-columns:1fr}.jawab.tumpuk button{font-size:16px;min-height:50px;padding:8px 16px;text-align:left;line-height:1.3}
+.jawab button:disabled{cursor:default;color:var(--muted)}.jawab .benar:disabled{background:var(--ok-soft);color:var(--ok)}.jawab .salah:disabled{background:var(--no-soft);color:var(--no)}
+.hitung{display:flex;align-items:flex-end;gap:clamp(5px,1.8vw,9px);flex-wrap:wrap;font-weight:800;font-size:clamp(19px,5.6vw,23px);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.hitung span{display:grid}.hitung small{font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--muted)}.hitung em{font-style:normal;color:var(--muted);font-weight:600}
+.hitung .d{color:var(--primary)}.hitung .l{color:var(--lawan)}
+.misi{font-weight:700}.usai .arah,.usai .misi{display:none}.grafik{width:100%;max-width:460px;height:auto;aspect-ratio:320/168;display:block}@media(max-width:899px){.grafik{max-width:290px}}@media(max-width:899px) and (max-height:720px){.app:not(.mulai){grid-template-rows:auto minmax(205px,37%) minmax(0,1fr)}.isi{gap:11px;padding-top:18px}.isi h2{font-size:21px}}
+.grafik text{font:600 12px Jakarta,sans-serif;fill:var(--muted)}
+.ringkas{padding:0;list-style:none;display:grid;gap:12px}.ringkas li{padding-left:16px;border-left:4px solid var(--primary)}.ringkas b{display:block}
+.mulai{grid-template-rows:auto minmax(0,1fr) auto}.mulai .panel{margin-top:-20px}
+@media(min-width:900px){
+ .app{grid-template:auto minmax(0,1fr)/minmax(0,1.35fr) minmax(380px,1fr);padding:0 24px 24px;gap:0 20px}
+ .atas{grid-column:1/-1;padding:16px 0}.adegan{border-radius:24px}.panel,.mulai .panel{margin:0;border-radius:24px}.isi{padding:30px 30px 10px}.isi h2{font-size:29px}.kaki{padding:12px 30px 26px}.judul-sampul{inset:44px 48px auto}.judul-sampul h1{font-size:clamp(48px,5.4vw,70px)}
+ .mulai{grid-template:auto minmax(0,1fr) auto/1fr;gap:20px 0}.mulai .panel{flex-direction:row;align-items:center}.mulai .isi{padding:24px 30px}.mulai .kaki{flex:none;width:280px;padding:20px 30px 20px 0}
+}
+.btn.kecil{flex:none;min-height:44px;padding:0 18px;background:var(--soft);color:var(--ink)}.btn.kecil:disabled{opacity:.5;cursor:default}.btn.kecil.utama{background:var(--primary);color:var(--on)}.deret{display:flex;gap:8px;flex-wrap:wrap}
+.baris.tiga{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+.keluar{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:22px;line-height:1;background:var(--soft)}
+.lapis{position:absolute;inset:0;pointer-events:none;color:#241812}.lapis>*{pointer-events:auto}
+.kalimat{position:absolute;left:20px;right:20px;top:16px;text-align:center;font-weight:800;font-size:clamp(19px,5.4vw,24px);line-height:1.25;letter-spacing:-.02em;text-wrap:balance;pointer-events:none}.kalimat.besar{top:17%;font-size:clamp(23px,6.6vw,28px)}.kalimat i{font-style:normal;color:#a10b33}
+.balok{position:absolute;left:12px;right:12px;bottom:26px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px}
+.balok button{position:relative;border:solid transparent;border-width:14px 12px 10px;border-image-slice:44 40 32 40 fill;background:none;padding:7px 5px 6px;font-weight:800;font-size:17px;line-height:1.2;color:#2b1a0c;transition:transform .45s cubic-bezier(.5,0,.9,.5),opacity .4s .1s;border-radius:0;max-width:100%}
+.balok button small{display:block;font-size:12px;font-weight:700;color:#4c3320}
+.balok .jatuh{transform:translateY(160px) rotate(14deg);opacity:0;pointer-events:none}.balok .goyang{animation:goyang .4s}
+@keyframes goyang{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.balok button{transition:none}.balok .goyang{animation:none}}
+@media(min-width:900px){.kalimat{top:44px;font-size:32px}.kalimat.besar{top:24%;font-size:44px}.balok{bottom:13%;gap:10px 8px}.balok button{font-size:23px;border-width:19px 16px 14px;padding:10px 9px}.balok button small{font-size:14px}}
+@media(max-width:899px) and (max-height:720px){.kalimat{top:10px}.balok{bottom:24px}.balok button{font-size:15.5px;border-width:11px 10px 8px;padding:4px 4px}}
+.grafik.rendah{aspect-ratio:320/150}</style></head><body>
+<main class="app mulai" id="app">
+ <header class="atas"><a class="keluar" href="/interaktif" aria-label="Keluar ke daftar materi">×</a><img src="/brand/garda-logo-192-v1.webp" alt="Garda Abdi Negara"><div class="maju" id="maju" aria-hidden="true"></div><small id="ke"></small></header>
+ <section class="adegan" id="adegan" aria-label="Peraga"><canvas id="c"></canvas><div class="lapis" id="lapis"></div>
+  <div class="judul-sampul" id="sampul"><p>Matematika, turunan</p><h1>Kotak mana yang paling muat?</h1></div></section>
+ <section class="panel"><div class="isi" id="isi" aria-live="polite"></div><div class="kaki" id="kaki"></div></section>
+</main>
+<script nonce="__NONCE__">
+const META={"bagian": 4, "namaModul": "Matematika 10 Kalkulus", "latar": ["#f3dfd3", "#f3dfd3", "#e6c9b8"]},KEMBALI="/interaktif",BENDA={};
+/* Mesin bersama materi interaktif. Tiap pelajaran mengisi: LANGKAH, lukis(t,dt), dan boleh ukurAdegan(). */
+const $=i=>document.getElementById(i),semua=q=>[...document.querySelectorAll(q)],tenang=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const koma=(n,d=1)=>{const s=(Math.round(n*10**d)/10**d).toFixed(d);return String(+s).replace("-","−").replace(".",",")},jepit=(v,a,b)=>Math.max(a,Math.min(b,v));
+for(const n in BENDA){const i=new Image;i.src=BENDA[n][0];BENDA[n].im=i}
+let langkah=0,beres=false,nilai={},demo=null;const skor=()=>Object.values(nilai).filter(Boolean).length;
+
+/* ---------- Adegan ---------- */
+const cv=$("c"),g=cv.getContext("2d");let W=0,H=0,HT=0,LEBAR=false; // H = tinggi yang terlihat; HT termasuk bagian di balik sudut panel
+
+function ukur(){const r=$("adegan").getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5);W=r.width;HT=r.height;LEBAR=innerWidth>=900;H=HT-(LEBAR?0:20);cv.width=W*d;cv.height=HT*d;g.setTransform(d,0,0,d,0,0);if(typeof ukurAdegan==="function")ukurAdegan()}
+/** Gambar benda; titik jangkarnya di (x,y), u = piksel layar untuk satu satuan benda. */
+function benda(n,x,y,u,o={}){const b=BENDA[n];if(!b||!b.im.complete||!b.im.width)return;const k=u/b[5];g.save();g.translate(x,y);if(o.putar)g.rotate(o.putar);if(o.pudar!=null)g.globalAlpha=o.pudar;g.drawImage(b.im,-b[3]*k,-b[4]*k,b[1]*k,b[2]*k);g.restore()}
+function bayang(x,y,rx,a=.22){g.save();g.translate(x,y);g.scale(1,.16);const q=g.createRadialGradient(0,0,0,0,0,rx);q.addColorStop(0,`rgba(40,22,10,${a})`);q.addColorStop(.6,`rgba(40,22,10,${a*.6})`);q.addColorStop(1,"rgba(40,22,10,0)");g.fillStyle=q;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()}
+function latar(garis,w=META.latar){g.clearRect(0,0,W,HT);g.fillStyle=w[0];g.fillRect(0,0,W,HT);if(garis<H){const q=g.createLinearGradient(0,garis,0,HT);q.addColorStop(0,w[1]);q.addColorStop(1,w[2]||w[1]);g.fillStyle=q;g.fillRect(0,garis,W,HT-garis);g.fillStyle="#0000000f";g.fillRect(0,garis,W,2)}}
+function tulis(s,x,y,u,o={}){g.font=`${o.tebal||800} ${u}px Jakarta,sans-serif`;g.textAlign=o.rata||"center";g.textBaseline="middle";g.fillStyle=o.warna||"#241812";g.fillText(s,x,y)}
+function panah(x1,x2,y,t,w){const a=Math.sign(x2-x1),p=Math.abs(x2-x1),h=Math.min(p,t*1.7),k=t*1.15*Math.max(.55,h/(t*1.7));g.fillStyle=w;g.beginPath();if(p>h){g.roundRect(Math.min(x1,x2-a*h*.9),y-t/2,p-h*.9,t,a>0?[t/2,0,0,t/2]:[0,t/2,t/2,0])}g.fill();g.beginPath();g.moveTo(x2,y);g.lineTo(x2-a*h,y-k);g.lineTo(x2-a*h,y+k);g.closePath();g.fill()}
+
+/* ---------- Pegangan dan sasaran ketuk ---------- */
+const PEG=[];let bingkai=0;
+/** o: label, arah "x"|"y"|"" (tanpa gambar), geser(x,y), lepas(ketuk), kunci(dx,dy), teks() */
+function gagang(o){const el=document.createElement("button"),h=Object.assign({arah:"x",x:0,y:0,aktif:false,pernah:false,el,pada:-1},o);let d=null;
+ el.type="button";el.className="pegang"+(o.arah===""&&!o.geser?" ketuk":"");el.setAttribute("aria-label",o.label);if(o.teks){el.setAttribute("role","slider");el.setAttribute("aria-valuemin",0);el.setAttribute("aria-valuemax",100)}el.hidden=true;$("adegan").append(el);
+ const pos=e=>{const r=$("adegan").getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);const[x,y]=pos(e);d={x:x-h.x,y:y-h.y,a:x,b:y,j:0};h.aktif=true};
+ el.onpointermove=e=>{if(!d)return;const[x,y]=pos(e);d.j=Math.max(d.j,Math.hypot(x-d.a,y-d.b));if(h.geser){h.pernah=true;h.geser(x-d.x,y-d.y)}};
+ el.onpointerup=el.onpointercancel=e=>{if(!d)return;const k=d.j<9&&e.type==="pointerup";d=null;h.aktif=false;h.lepas&&h.lepas(k)};
+ el.onkeydown=e=>{const q={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(q&&h.kunci){e.preventDefault();h.pernah=true;h.kunci(...q)}else if((e.key==="Enter"||e.key===" ")&&!h.geser&&h.lepas){e.preventDefault();h.lepas(true)}else if((e.key==="Escape"||e.key==="Home")&&h.batal)h.batal()};
+ el.onblur=()=>{if(!d&&h.batal)h.batal()};PEG.push(h);return h}
+/** Pasang pegangan di bingkai ini. Yang tidak dipasang otomatis tersembunyi. */
+function pasang(h,x,y,w=56,t=w){h.x=x;h.y=y;h.pada=bingkai;const s=h.el.style;s.transform=`translate(${x-w/2}px,${y-t/2}px)`;if(h.w!==w||h.t!==t){s.width=w+"px";s.height=t+"px";h.w=w;h.t=t}}
+function gambarGagang(h,t,arahIsyarat){const{x,y}=h,v=h.arah==="y";g.save();g.translate(x,y);if(v)g.rotate(Math.PI/2);g.fillStyle="#fff";g.beginPath();g.arc(0,0,21,0,7);g.fill();g.fillStyle="#b10f3a";g.beginPath();g.arc(0,0,16.5,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=2.8;g.lineCap=g.lineJoin="round";for(const s of[-1,1]){g.beginPath();g.moveTo(s*3.5,-5);g.lineTo(s*8.5,0);g.lineTo(s*3.5,5);g.stroke()}
+ if(arahIsyarat&&!h.pernah){const a=tenang?.5:(t/1100)%1;g.globalAlpha=1-a;panah(arahIsyarat*28,arahIsyarat*(50+a*26),0,6,"#b10f3a")}g.restore()}
+let lalu=0;
+function detik(t){const dt=Math.min(.04,(t-lalu)/1000||0);lalu=t;bingkai++;if(demo)demo(dt,t);const p=LANGKAH[langkah];p.tiap&&p.tiap(dt,t);lukis(t,dt);
+ for(const h of PEG){const s=h.pada===bingkai;if(h.el.hidden===s)h.el.hidden=!s;if(s&&h.teks){const v=h.teks();if(v!==h.v)h.el.setAttribute("aria-valuetext",h.v=v)}}requestAnimationFrame(detik)}
+
+/* ---------- Langkah ---------- */
+const rapat=h=>h.replace(/(\d) (N|kg|m\/s²|M|mL|L|mol|jam|hari|WIB|WITA|WIT)\b/g,"$1\u00a0$2").replace(/(\d) (m\/s²)/g,"$1\u00a0$2");
+const kotak=(j,t,no)=>rapat(`<div class="hasil${no?" tidak":""}"><b>${j}</b> ${t}</div>`);
+const gulung=()=>$("kabar")&&$("kabar").scrollIntoView({block:"nearest",behavior:tenang?"auto":"smooth"});
+const U=(label,isi,kelas="")=>`<span class="${kelas}"><small>${label}</small>${isi}</span>`,E=s=>`<em>${s}</em>`;
+const ganti=(id,h)=>{const e=$(id);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=rapat(h)}};
+function selesai(j,t){if(beres)return;beres=true;$("isi").classList.add("usai");$("kabar").innerHTML=kotak(j,t);kaki();gulung()}
+const soal=(judul,tanya,pilihan,siap,main)=>({soal:true,siap,isi:()=>`<h2>${judul}</h2><p>${tanya}</p><div class="jawab${pilihan.some(p=>p[0].length>11)?" tumpuk":""}">${pilihan.map((p,i)=>`<button type="button" data-j="${i}">${p[0]}</button>`).join("")}</div><div id="kabar"></div>`,
+ pasang(){semua("[data-j]").forEach(b=>b.onclick=()=>{const i=+b.dataset.j,ok=pilihan[i][2]===true;semua("[data-j]").forEach((x,k)=>{x.disabled=true;if(pilihan[k][2])x.className="benar"});if(!ok)b.className="salah";nilai[langkah]=ok;main&&main();beres=true;$("kabar").innerHTML=kotak(ok?"Benar.":"Belum tepat.",pilihan[i][1],!ok);kaki();gulung()})}});
+/** Langkah penutup: skor, ringkasan, dan arahan ke modul PDF. */
+const penutup=(siap,ringkas,lagi)=>({siap,isi:()=>{const n=LANGKAH.filter(l=>l.soal).length,s=skor();return`<h2>${s===n?"Semua soal benar.":`${s} dari ${n} soal benar.`}</h2><p>${s===n?"Kamu siap mengerjakan soal latihannya di modul.":"Ulangi bagian yang masih meleset."}${lagi?" "+lagi:""}</p><ul class="ringkas">${ringkas.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join("")}</ul><p>Lanjutkan ke bagian ${META.bagian} di modul PDF ${META.namaModul} untuk contoh dan soal yang lebih sulit.</p>`}});
+function kaki(){const n=langkah,akhir=n===LANGKAH.length-1;let h="";if(n>0)h+=`<button type="button" class="btn balik" id="balik" aria-label="Kembali">←</button>`;
+ h+=n===0?`<button type="button" class="btn" id="lanjut">Mulai</button>`:akhir?`<button type="button" class="btn${KEMBALI?" lewat":""}" id="lanjut">Ulangi dari awal</button>${KEMBALI?`<button type="button" class="btn" id="daftar">Selesai</button>`:""}`:beres?`<button type="button" class="btn" id="lanjut">Lanjut</button>`:`<button type="button" class="btn lewat" id="lanjut">Lewati</button>`;
+ $("kaki").innerHTML=h;$("lanjut").onclick=()=>buka(akhir?0:n+1);if($("balik"))$("balik").onclick=()=>buka(n-1);if($("daftar"))$("daftar").onclick=()=>location.assign(KEMBALI)}
+function buka(n){const p=LANGKAH[n],m=n===0;if(m)nilai={};langkah=n;beres=false;demo=null;$("lapis").innerHTML="";for(const h of PEG){h.aktif=false}p.siap&&p.siap();$("app").classList.toggle("mulai",m);$("sampul").hidden=!m;
+ $("isi").innerHTML=rapat(p.isi());$("isi").classList.remove("usai");$("isi").scrollTop=0;p.pasang&&p.pasang();kaki();const J=LANGKAH.length-1;$("maju").innerHTML=Array.from({length:J},(_,i)=>`<i class="${i<n?"ok":""}"></i>`).join("");$("ke").textContent=m?"":`${n} dari ${J}`;ukur()}
+/** Tombol pilihan dalam satu baris; d = nama data, daftar = [[kunci, tulisan, kecil]] */
+const pilihan=(judul,d,daftar,kelas="")=>`<div class="pilih"><span>${judul}</span><div class="baris ${kelas}">${daftar.map(([k,t,c])=>`<button type="button" data-${d}="${k}">${t}${c?`<small>${c}</small>`:""}</button>`).join("")}</div></div>`;
+const tandai=(d,v)=>semua(`[data-${d}]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[d]===String(v)));
+const saatTekan=(d,f)=>semua(`[data-${d}]`).forEach(b=>b.onclick=()=>f(b.dataset[d]));
+function jalankan(){new ResizeObserver(ukur).observe($("adegan"));buka(0);requestAnimationFrame(detik);document.fonts&&document.fonts.ready.then(ukur)}
+
+/* L: sisi karton (cm), x: sisi potongan pojok. tl: 0 datar, 1 pojok terlepas, 2 terlipat, 3 terisi. hidup: kotak tetap terlipat sambil digeser. */
+let S={},u=16,CX=0,CY=0,off=34,coba={},lo=1,hi=1,tahan=0,nol=new Set,terisi=0;
+const atur=o=>{S=Object.assign({L:12,x:1,tl:0,tuju:0,hidup:false,geser:false,kubus:true,min:1,maks:5,langkah:1,diam:0,sentuh:false,label:false,rahasia:false},o);if(S.hidup)S.tl=S.tuju=3;tahan=0;G.pernah=false};
+const isi=(x=S.x,L=S.L)=>x*(L-2*x)**2,miring=(x=S.x)=>12*(x-2)*(x-6),plus=n=>(n>.001?"+":"")+koma(n);
+const CA=Math.cos(.47),SA=Math.sin(.47),SE=Math.sin(.68),CE=Math.cos(.68),TB=.2;
+const mx=(a,b)=>a*CA-b*SA,my=(a,b)=>a*SA+b*CA,P=(a,b,z=0)=>[CX+u*mx(a,b),CY-u*(my(a,b)*SE+z*CE)];
+function ukurAdegan(){const m=langkah===0;u=m?Math.min(W/(LEBAR?38:18.4),(H-(LEBAR?70:178))/12.6):Math.min((W-14)/19.6,(H-(LEBAR?120:18))/12.3);u*=7/(S.L/2+1);const z=u*(S.L/2+1)*.879;off=Math.max(34,u*1.2);CX=m&&LEBAR?W*.735:W/2-(LEBAR?0:5);CY=m?H-6.3*u-(LEBAR?(H-12.6*u)/2:Math.max(8,(H-178-12.6*u)/2)):Math.min(H-z-4,H/2+(LEBAR?34:20))}
+
+/* ---------- Karton tiga dimensi ---------- */
+const poli=(V,w)=>{g.fillStyle=w;g.beginPath();V.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+const gelap=(w,k)=>`rgb(${w.map(v=>Math.round(Math.min(255,v*k))).join()})`,KRT=[222,176,118],BUANG=[236,158,138];
+/** Lempeng 8 titik: 0-3 bawah, 4-7 atas (urut keliling). Hanya sisi yang menghadap kamera yang digambar. */
+const MUKA=[[4,5,6,7],[0,1,2,3],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+function lempeng(V,w,tepi=true,lewat=-1){const c=[0,1,2].map(k=>V.reduce((s,p)=>s+p[k],0)/8);MUKA.forEach((f,no)=>{if(no===lewat)return;const[a,b,,d]=f.map(i=>V[i]),e=b.map((v,k)=>v-a[k]),h=d.map((v,k)=>v-a[k]);let n=[e[1]*h[2]-e[2]*h[1],e[2]*h[0]-e[0]*h[2],e[0]*h[1]-e[1]*h[0]];const p=Math.hypot(...n);if(p<1e-6)return;const m=f.reduce((s,i)=>s.map((v,k)=>v+V[i][k]/4),[0,0,0]);if(n.reduce((s,v,k)=>s+v*(m[k]-c[k]),0)<0)n=n.map(v=>-v);n=n.map(v=>v/p);
+ const X=mx(n[0],n[1]),Y=my(n[0],n[1]);if(-Y*CE+n[2]*SE<=.001)return;const t=.66+.40*Math.max(0,-X*.42-Y*.38+n[2]*.82),Q=f.map(i=>P(...V[i]));poli(Q,gelap(w,no>1?t*.86:t));
+ if(no>1&&tepi&&u>9){g.save();g.strokeStyle=gelap(w,t*.6);g.lineWidth=TB*u*.42;g.setLineDash([u*.13,u*.13]);g.beginPath();g.moveTo((Q[0][0]+Q[3][0])/2,(Q[0][1]+Q[3][1])/2);g.lineTo((Q[1][0]+Q[2][0])/2,(Q[1][1]+Q[2][1])/2);g.stroke();g.restore()}
+ if(no<2){g.strokeStyle=gelap(w,t*.93);g.lineWidth=1;const n=Math.max(2,Math.round(Math.hypot(...e)*1.6));g.beginPath();for(let i=1;i<n;i++){const s=i/n,z=(a,b)=>[a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s];g.moveTo(...z(Q[0],Q[1]));g.lineTo(...z(Q[3],Q[2]))}g.stroke()}})}
+const papan=(x0,x1,y0,y1,z0,z1)=>[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+function sayap(nx,ny,a,x,th){const s=Math.sin(th),c=Math.cos(th),T=(q,l,k)=>{const r=a+c*l-s*k;return[nx*r-ny*q,ny*r+nx*q,s*l+c*k]},i=a-TB*s;return[T(-a,0,0),T(a,0,0),T(a,x,0),T(-a,x,0),T(-i,0,TB),T(i,0,TB),T(i,x,TB),T(-i,x,TB)]}
+function lambung(A){A.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const f=B=>{const K=[];for(const p of B){while(K.length>1){const[a,b]=K.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;K.pop()}K.push(p)}K.pop();return K};return[...f(A),...f([...A].reverse())]}
+const teduh=(V,k=.2)=>poli(lambung(V.map(([a,b,z])=>{const s=z*.55;return P(a+s*(.42*CA+.6*SA),b+s*(-.42*SA+.6*CA))})),`rgba(8,40,34,${k})`);
+/* satu manik digambar sekali, lalu dicap berkali-kali */
+const MN=document.createElement("canvas");MN.width=MN.height=48;{const k=MN.getContext("2d"),q=k.createRadialGradient(17,15,1,24,24,23);q.addColorStop(0,"#cfe6fb");q.addColorStop(.3,"#5b9fdd");q.addColorStop(1,"#1c5690");k.fillStyle=q;k.beginPath();k.arc(24,24,23,0,7);k.fill()}
+const MANIK=[];for(let i=-14;i<15;i++)for(let j=-14;j<15;j++){const a=(i+(j%2)*.5)*.46+Math.sin(i*9.1+j*3.7)*.06,b=j*.42+Math.sin(i*4.3+j*7.9)*.06;MANIK.push([a,b,Math.sin(i*5.7+j*2.3)*.07])}MANIK.sort((p,q)=>my(q[0],q[1])-my(p[0],p[1]));
+function isian(a,x,p){const d=a-TB-.03;if(d<=.05||p<=0)return;
+ if(!S.kubus){const z=TB+(x-TB-.12)*p;poli([P(-d,-d,z-.1),P(d,-d,z-.1),P(d,d,z-.1),P(-d,d,z-.1)],"#17487a");for(const[i,j,k]of MANIK)if(Math.abs(i)<d-.16&&Math.abs(j)<d-.16){const[X,Y]=P(i,j,z+k),r=u*.27;g.drawImage(MN,X-r,Y-r,2*r,2*r)}return}
+ const n=Math.round(2*a),h=Math.round(x),w=2*d/n,t=(x-TB*.4)/h,N=n*n*h,c=p*(N+9);let i=0;terisi=0;
+ for(let k=0;k<h;k++)for(let b=n-1;b>=0;b--)for(let q=n-1;q>=0;q--,i++){const s=jepit((c-i)/9,0,1);if(s<=0)return;if(s>=1)terisi++;if(k<h-1&&c-i>n*n+12)continue;
+  const X=-d+q*w,Y=-d+b*w,z=TB+k*t+(1-s)*(1-s)*1.7,e=w*.03,A=X+e,B=X+w-e,C=Y+e,D=Y+w-e,f=z+t,v=1+.09*Math.sin(q*3.1+b*5.3+k*2.2);
+  poli([P(A,C,z),P(B,C,z),P(B,C,f),P(A,C,f)],gelap([43,104,166],v));poli([P(A,C,z),P(A,D,z),P(A,D,f),P(A,C,f)],gelap([31,82,138],v));poli([P(A,C,f),P(B,C,f),P(B,D,f),P(A,D,f)],gelap([112,172,226],v))}
+}
+const garisP=(A,w,t,d)=>{g.strokeStyle=w;g.lineWidth=t;g.setLineDash(d||[]);g.beginPath();A.forEach((p,i)=>i?g.lineTo(...P(...p)):g.moveTo(...P(...p)));g.stroke();g.setLineDash([])};
+function kotakKarton(){const h=S.L/2,x=S.x,a=h-x,s1=jepit(S.tl,0,1),lp=jepit(S.tl-1,0,1),th=(lp*lp*(3-2*lp))*Math.PI/2,isiP=jepit(S.tl-2,0,1),ge=s1*.45*(1-(x/6)**2*.6),ada=a>.06;
+ if(ada)teduh([[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([i,j])=>[[i*a,j*a,0],[i*a,j*a,x*Math.sin(th)+.1]]),.3);
+ const B=[];for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const m=(a+h)/2,V=papan(...(i>0?[a+ge,h+ge]:[-h-ge,-a-ge]),...(j>0?[a+ge,h+ge]:[-h-ge,-a-ge]),0,TB);teduh(V,.22);B.push([my(i*m,j*m)+(my(i,j)>1?20:my(i,j)<-1?-20:0),()=>lempeng(V,BUANG)])}
+ if(ada){for(const[i,j]of[[1,0],[0,1],[-1,0],[0,-1]]){const V=sayap(i,j,a,x,th);if(th<.5)teduh(V,.12);B.push([my(i*a,j*a),()=>lempeng(V,KRT,true,2)])}lempeng(papan(-a,a,-a,a,0,TB),KRT,false);B.push([0,()=>isian(a,x,isiP)])}
+ B.sort((p,q)=>q[0]-p[0]).forEach(b=>b[1]());
+ if(ada&&th<.02){const z=TB;garisP([[-a,-a,z],[a,-a,z],[a,a,z],[-a,a,z],[-a,-a,z]],"#7a4d1e",1.6,[6,5]);if(s1<.05)for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]])garisP([[i*a,j*h,z],[i*a,j*a,z],[i*h,j*a,z]],"#b10f3a",3)}}
+const G=gagang({label:"Ukuran potongan pojok, dalam sentimeter",teks:()=>`${koma(S.x,2)} cm`,geser(x,y){const ex=u*mx(1,-1),ey=-u*my(1,-1)*SE,a=((x-CX-off)*ex+(y-CY-off*.28)*ey)/(ex*ex+ey*ey);setX(S.L/2-a)},lepas(){S.sentuh=true;S.diam=1},kunci(dx,dy){setX(S.x-(dx-dy)*S.langkah);S.sentuh=true}});
+function setX(v){v=jepit(Math.round(v/S.langkah)*S.langkah,S.min,S.maks);if(Math.abs(v-S.x)>1e-6){S.x=Math.round(v*100)/100;S.diam=0;S.sentuh=true;if(!S.hidup)S.tl=Math.min(S.tl,2)}}
+function lukis(t,dt){
+ if(!langkah&&!demo){const q=(t/1000+3.4)%8;S.tl=tenang?3:q<.5?0:q<5?Math.min(3,(q-.5)*1.05):q<7?3:3-(q-7)*3}
+ else if(S.geser&&!S.hidup&&!beres){S.diam+=dt;S.tuju=G.aktif||!S.sentuh||S.diam<.35?0:3}
+ if(langkah){const v=S.tuju>S.tl?(S.tl>2?.75:1.7):7;S.tl+=jepit(S.tuju-S.tl,-dt*v,dt*v)}
+ latar(H+9);const q=g.createRadialGradient(CX,CY,u*3,CX,CY,Math.max(W,H)*.75);q.addColorStop(0,"#fbeee5");q.addColorStop(1,"#ebcdbc");g.fillStyle=q;g.fillRect(0,0,W,HT);
+ /* alas potong bergaris 1 cm */
+ const m=S.L/2+1,n=S.L/2;poli([P(-m,-m,-.55),P(m,-m,-.55),P(m,m,-.55),P(-m,m,-.55)],"#7a4b3326");poli([P(-m,-m,-.22),P(m,-m,-.22),P(m,-m),P(m,m),P(-m,m),P(-m,-m,-.22)],"#1f5a4e");poli([P(-m,-m,-.22),P(-m,m,-.22),P(-m,m),P(-m,-m)],"#194b41");poli([P(-m,-m),P(m,-m),P(m,m),P(-m,m)],"#33806f");
+ for(let i=-n;i<=n;i++)for(const k of[0,1])garisP(k?[[i,-n],[i,n]]:[[-n,i],[n,i]],i%3?"#ffffff2b":"#ffffff55",1);
+ kotakKarton();if(!langkah)return;
+ const b=LEBAR?24:15,l=LEBAR?28:14,y=LEBAR?38:19,a=S.L-2*S.x;
+ if(S.label){const f=(s,i,j)=>{const[X,Y]=P(i,j,TB);g.font=`800 ${Math.max(14,b*.86)}px Jakarta,sans-serif`;const w=g.measureText(s).width+12;g.fillStyle="#fff";g.beginPath();g.roundRect(X-w/2,Y-b*.8,w,b*1.6,b*.5);g.fill();tulis(s,X,Y+1,Math.max(14,b*.86))};
+  tulis(`Karton ${S.L} × ${S.L} cm`,l,y,b,{rata:"left"});if(S.tl<.05){const h=S.L/2;if(S.x>.5)f(`${koma(S.x)} cm`,h-S.x/2+.3,-h+S.x/2-.3)}}
+ else tulis(`Potongan ${koma(S.x,2)} cm`,l,y,b,{rata:"left",warna:"#a10b33"});
+ if(!S.rahasia){if(S.tl>=2||S.hidup)tulis(a>.01?`alas ${koma(a)} × ${koma(a)}`:"alasnya habis",l,y+b*1.45,Math.max(13,b*.8),{rata:"left",tebal:700,warna:"#4c3320"});
+  tulis(S.hidup?`Isi ${koma(isi())} cm³`:S.tl>2?`${terisi} kubus`:"Isi ?",W-l,y,b,{rata:"right",warna:"#174f88"})}
+ if(S.geser&&(!beres||S.hidup)){const h=S.L/2-S.x,[X,Y]=P(h,-h,.1);g.strokeStyle="#b10f3a";g.lineWidth=3;g.beginPath();g.moveTo(X,Y);g.lineTo(X+off,Y+off*.28);g.stroke();g.fillStyle="#b10f3a";g.beginPath();g.arc(X,Y,4.5,0,7);g.fill();pasang(G,X+off,Y+u*.1*CE+off*.28);gambarGagang(G,t,-1)}
+}
+
+/* ---------- Grafik di panel ---------- */
+const gx=x=>40+x*42,H0=120,gy=v=>H0-v*.78;
+const batang=()=>`<svg class="grafik rendah" viewBox="0 0 320 150" role="img" aria-label="Isi kotak untuk tiap ukuran potongan"><path d="M20 ${H0}H304" stroke="var(--border)" stroke-width="2"/>${[1,2,3,4,5].map(x=>{const v=coba[x],X=x*56-8,h=(v||0)*.78;return`${v?`<rect x="${X-19}" y="${H0-h}" width="38" height="${h}" rx="4" fill="var(--lawan)"/>`:`<rect x="${X-19}" y="96" width="38" height="24" rx="4" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="4 4"/>`}<text x="${X}" y="${v?114-h:112}" text-anchor="middle">${v||"?"}</text><text x="${X}" y="138" text-anchor="middle">${x} cm</text>`}).join("")}</svg>`;
+function kurva(){const A=[];for(let x=lo;x<hi+.001;x+=.05)A.push(`${gx(x).toFixed(1)} ${gy(isi(x)).toFixed(1)}`);const x=S.x,s=miring(),d=Math.atan2(-s*.78,42)*57.2958,X=gx(x).toFixed(1),Y=gy(isi()).toFixed(1);
+ return`<svg class="grafik rendah" viewBox="0 0 320 150" role="img" aria-label="Grafik isi kotak terhadap ukuran potongan"><path d="M40 6V${H0}H306" fill="none" stroke="var(--border)" stroke-width="2"/><text x="46" y="14">Isi (cm³)</text>${[1,2,3,4,5,6].map(i=>`<text x="${gx(i)}" y="134" text-anchor="middle">${i}</text>`).join("")}<text x="306" y="148" text-anchor="end">Potongan (cm)</text><text x="33" y="${gy(100)+4}" text-anchor="end">100</text><path d="M40 ${gy(100)}H306" stroke="var(--border)" stroke-dasharray="3 5"/><path d="M${A.join("L")}" fill="none" stroke="var(--lawan)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(${X} ${Y}) rotate(${d.toFixed(1)})"><rect x="-50" y="-3" width="100" height="6" rx="3" fill="var(--primary)"/></g><circle cx="${X}" cy="${Y}" r="6.5" fill="var(--lawan)" stroke="var(--surface)" stroke-width="2"/><text x="306" y="22" text-anchor="end">Kemiringan ${plus(s)}</text></svg>`}
+const gerak=(ke,lama)=>{let n=0;const a=S.x;demo=dt=>{n=Math.min(1,n+dt/lama);S.x=a+(ke-a)*n*n*(3-2*n)}};
+const LANGKAH=[
+{siap:()=>atur({x:3}),isi:()=>`<p>Kamu akan memotong karton, melipatnya menjadi kotak, lalu menjawab empat soal. Ada 8 langkah pendek.</p>`},
+{siap:()=>{coba={};atur({geser:true})},isi:()=>`<h2>Potong pojoknya, lalu lihat isinya</h2><p class="arah">Geser bulatan merah, lalu lepaskan.</p><p class="misi" id="misi"></p><div id="bar"></div><div id="kabar"></div>`,
+ tiap(){if(S.tl>=3&&!beres)coba[S.x]=isi();const n=Object.keys(coba).length;ganti("bar",batang());ganti("misi",coba[2]&&n<3?`Tugasmu: coba ${3-n} ukuran lain juga.`:"Tugasmu: cari isi yang terbanyak.");
+  if(coba[2]&&n>2&&S.tl>=3&&!beres){setX(2);selesai("Potongan 2 cm, isinya 128 kubus.","Potongan kecil membuat kotaknya <b>dangkal</b>, potongan besar membuatnya <b>sempit</b>. Yang paling muat ada di antaranya.")}}},
+soal("Karton 10 cm, potongan 2 cm. Berapa isinya?","Keempat pojoknya dipotong, lalu sisinya dilipat ke atas.",[["128 cm³","Sisi alasnya terpotong di <b>dua</b> ujung: 10 − 2 − 2 = 6, bukan 8. Isinya 2 × 6 × 6 = <b>72 cm³</b>."],["36 cm³","Itu baru luas alasnya, 6 × 6. Kalikan tingginya 2 cm: <b>72 cm³</b>."],["72 cm³","Alasnya 10 − 2 − 2 = 6 cm dan tingginya 2 cm. Jadi 2 × 6 × 6 = 72.",true]],()=>atur({L:10,x:2,label:true,rahasia:true}),()=>{S.rahasia=false;S.tuju=3}),
+{siap:()=>{atur({hidup:true,geser:true,kubus:false,x:.6,min:.5,maks:5.5,langkah:.05});lo=hi=.6},isi:()=>`<h2>Buat penggarisnya mendatar</h2><p class="arah">Penggaris merah menempel di grafik.</p><p class="misi" id="misi"></p><div id="kur"></div><div id="kabar"></div>`,
+ tiap(dt){lo=Math.min(lo,S.x);hi=Math.max(hi,S.x);ganti("kur",kurva());const d=Math.abs(S.x-2)<.01,l=hi>=2.5;ganti("misi",l?"Tugasmu: kembali sampai mendatar.":d?"Mendatar. Coba lewati dulu titik ini.":"Tugasmu: geser melewati puncaknya.");
+  tahan=d&&l?tahan+dt:0;if(tahan>.5)selesai("Di puncak, kemiringannya nol.","Sebelumnya naik, sesudahnya turun. Penggaris itu <b>garis singgung</b>, dan kemiringannya disebut <b>turunan</b>.")}},
+soal("Di potongan 3 cm, turunannya −36. Artinya?","Turunan adalah kemiringan grafik isi kotak.",[["Isi kotaknya minus 36 cm³","Isinya tetap 3 × 6 × 6 = 108 cm³. Angka −36 itu kemiringan: kalau potongan diperbesar, <b>isinya turun</b>."],["Potongan diperbesar, isinya turun","Kemiringan negatif berarti grafiknya sedang turun. Puncaknya sudah terlewat.",true],["Potongan diperbesar, isinya naik","Itu untuk kemiringan positif. Tanda minus berarti grafiknya turun, jadi <b>isinya turun</b>."]],()=>atur({hidup:true,kubus:false,x:3}),()=>gerak(4.5,2)),
+{siap:()=>{atur({hidup:true,geser:true,kubus:false,x:4,min:.5,maks:6,langkah:.05});nol=new Set},isi:()=>`<h2>Ada dua ukuran yang turunannya nol</h2><p class="arah">Isi kotak ditulis V. Turunannya V ′ (dibaca “V aksen”), dan ini rumusnya.</p><div class="hitung" id="hit"></div><p class="misi" id="misi"></p><div id="kabar"></div>`,
+ tiap(dt){const x=S.x,k=v=>v<0?`(${koma(v,2)})`:koma(v,2);ganti("hit",E("12 ×")+U("x − 2",k(x-2),"d")+E("×")+U("x − 6",k(x-6),"d")+E("=")+U("V ′",koma(miring()),"l"));
+  tahan=Math.abs(miring())<.01?tahan+dt:0;if(tahan>.35)nol.add(x);ganti("misi",nol.size?`Tugasmu: x = ${[...nol].join(" dan x = ")} sudah ketemu. ${nol.size<2?"Cari satu lagi.":""}`:"Tugasmu: temukan kedua potongan yang membuat V ′ = 0.");
+  if(nol.size>1&&!beres)selesai("Nol di x = 2 dan di x = 6.","Rumusnya dari V = x(12 − 2x)², yang turunannya 12x² − 96x + 144 = 12(x − 2)(x − 6). Di x = 6 kartonnya <b>habis terpotong</b>, jadi yang dipakai x = 2.")}},
+soal("Rumus isi V sudah ada. Lalu apa?","Yang dicari adalah isi terbesar.",[["Turunkan V, lalu samakan dengan nol","Di puncak kemiringannya nol, jadi V ′ = 0 menunjukkan letaknya. Setelah itu periksa mana yang masuk akal.",true],["Samakan V dengan nol, lalu cari x","V = 0 berarti kotaknya kosong. Yang disamakan dengan nol adalah <b>turunannya, V ′</b>."],["Pilih potongan x yang paling besar","Potongan 5 cm hanya memuat 20 kubus. <b>Turunkan V, lalu samakan dengan nol</b>."]],()=>atur({x:5,rahasia:true}),()=>{S.rahasia=false;S.hidup=true;S.kubus=false;S.tl=S.tuju=3;gerak(2,2)}),
+soal("Kartonnya sekarang 6 cm","V ′ = 12(x − 1)(x − 3). Berapa potongan yang isinya terbesar?",[["3 cm","Dua potongan 3 cm menghabiskan karton 6 cm, jadi alasnya tidak ada. Yang masuk akal <b>1 cm</b>."],["2 cm","2 cm itu untuk karton 12 cm. Di sini V ′ nol di x = 1 dan x = 3, dan yang masuk akal <b>1 cm</b>."],["1 cm","V ′ nol di 1 dan 3, tetapi 3 cm menghabiskan karton. Isinya 1 × 4 × 4 = 16 cm³.",true]],()=>atur({L:6,x:.01,label:true,rahasia:true}),()=>{let n=0;S.rahasia=false;demo=dt=>{n=Math.min(1,n+dt/.8);S.x=.01+.99*n;if(n===1){S.x=1;S.tuju=3}}}),
+penutup(()=>atur({hidup:true,geser:true,kubus:false,x:2,min:.5,maks:5.5,langkah:.05}),[["Turunan","Kemiringan grafik tepat di satu titik."],["Tandanya","Positif berarti naik, negatif berarti turun, nol di puncak atau di lembah."],["Mencari yang terbesar","Buat rumusnya, turunkan, samakan dengan nol, lalu periksa mana yang masuk akal."]],"Potongannya masih bisa kamu geser di atas.")];
+
+jalankan();
+</script></body></html>

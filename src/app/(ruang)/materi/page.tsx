@@ -7,7 +7,7 @@ import { canAturKonten, isMapel, MAPEL, modulProgram, persenModul, PROGRAM } fro
 import { loadRuangBelajar } from "@/lib/server/ruang-belajar";
 import { requireActor } from "@/lib/server/session";
 
-export const metadata: Metadata = { title: "Materi" };
+export const metadata: Metadata = { title: "Modul" };
 
 export default async function MateriPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireActor();
@@ -22,7 +22,7 @@ export default async function MateriPage({ searchParams }: { searchParams: Promi
   const buka = tampil.filter((m) => ruang.konten[m.id] === "buka").length;
   return (
     <div className="page rb-page">
-      <PageHead title={`Materi ${nama}`} description={`Setiap modul mulai dari dasar, lalu ditutup soal latihan dengan pembahasan. ${buka} dari ${tampil.length} modul sudah dibuka.`} />
+      <PageHead title={`Modul ${nama}`} description={`Setiap modul mulai dari dasar, lalu ditutup soal latihan dengan pembahasan. ${buka} dari ${tampil.length} modul sudah dibuka.`} />
       <nav className="rb-tab" aria-label="Pilih mapel">
         <Link href="/materi" aria-current={pilih ? undefined : "page"}>
           Semua mapel

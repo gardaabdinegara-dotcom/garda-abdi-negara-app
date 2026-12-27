@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
 import { bacaKonten, bacaProgramSiswa, bacaProgresMateri, canBacaModul, cariModul, type ProgramKey, type ProgresMateri, type StatusKonten } from "../core/ruang-belajar";
+import { cariInteraktif } from "../core/interaktif";
 import { ownStudentIds } from "../core/permissions";
 import { toStudent, type Actor } from "../core/types";
 import { dataDeps } from "./data";
@@ -44,3 +45,10 @@ export async function loadKontenOwner() {
 const berkas = (id: string) => path.join(/* turbopackIgnore: true */ process.cwd(), "materi-pdf", `${id}.pdf`);
 export const adaPdf = (id: string) => cariModul(id) !== null && existsSync(berkas(id));
 export const bacaPdf = (id: string) => readFile(berkas(id));
+
+/** Isi pelajaran interaktif. Namanya dicocokkan dulu dengan daftar, jadi alamat dari luar tidak bisa menunjuk berkas lain. */
+export function bacaInteraktif(id: string): Promise<string> {
+  const p = cariInteraktif(id);
+  if (!p) return Promise.reject(new Error("Pelajaran tidak dikenal."));
+  return readFile(path.join(/* turbopackIgnore: true */ process.cwd(), "materi-interaktif", `${p.id}.html`), "utf8");
+}

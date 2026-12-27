@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { Batang, Sampul, Segera } from "@/components/ruang-belajar";
 import { SiapkanPembaca } from "@/components/siapkan-pembaca";
+import { interaktifModul } from "@/lib/core/interaktif";
 import { canAturKonten, cariModul, jumlahSoal, MAPEL, modulProgram, persenModul } from "@/lib/core/ruang-belajar";
 import { adaPdf, bolehBaca, loadRuangBelajar } from "@/lib/server/ruang-belajar";
 import { requireActor } from "@/lib/server/session";
@@ -45,7 +46,7 @@ export default async function ModulPage({ params }: { params: Params }) {
   return (
     <div className="page rb-page">
       <p className="crumbs">
-        <Link href={pengelola ? `/program?mapel=${modul.mapel}` : "/materi"}>← {pengelola ? "Program & konten" : "Materi"}</Link>
+        <Link href={pengelola ? `/program?mapel=${modul.mapel}` : "/materi"}>← {pengelola ? "Program & konten" : "Modul"}</Link>
       </p>
       <section className="rb-rinci">
         <Sampul modul={modul} utama />
@@ -68,6 +69,14 @@ export default async function ModulPage({ params }: { params: Params }) {
             ) : (
               <span className="rb-belum">{boleh ? "PDF modul ini belum diunggah" : "Belum dibuka"}</span>
             )}
+            {boleh
+              ? interaktifModul(modul.id).map((p) => (
+                  <a key={p.id} href={`/interaktif/${p.id}`} className="btn btn-secondary">
+                    <Icon name="grid" />
+                    Coba peraganya
+                  </a>
+                ))
+              : null}
           </div>
           <h2>{boleh ? "Isi modul" : "Yang akan dipelajari"}</h2>
           {siswa ? (

@@ -122,8 +122,14 @@ export default async function ProgramPage({ searchParams }: { searchParams: Prom
           </ul>
         </section>
         <section className="card">
-          <h2>Kelas video dan tryout</h2>
-          <p className="muted">Keduanya tampil di menu siswa dengan tanda ini. Pengaturannya muncul di sini setelah fiturnya jadi.</p>
+          <h2>Peraga Interaktif dan tryout</h2>
+          <p className="muted">Peraga ikut terbuka bersama modulnya, jadi tidak perlu diatur lagi.</p>
+          <p>
+            <Link href="/interaktif" className="rb-tautan">
+              Coba semua Peraga Interaktif
+            </Link>
+          </p>
+          <p className="muted">Tryout masih tampil di menu siswa dengan tanda ini.</p>
           <Segera />
           <p>
             <Link href="/tryout/contoh" className="rb-tautan">

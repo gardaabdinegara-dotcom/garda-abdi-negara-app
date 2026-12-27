@@ -93,8 +93,8 @@ export function menuFor(actor: Actor): MenuItem[] {
     case "SISWA":
       return [
         { ...home, grup: "Belajar", bawah: true },
-        { key: "materi", label: "Materi", href: "/materi", icon: "book", grup: "Belajar", bawah: true },
-        { key: "kelas", label: "Kelas video", short: "Kelas", href: "/kelas", icon: "grid", grup: "Belajar", segera: true },
+        { key: "materi", label: "Modul", href: "/materi", icon: "book", grup: "Belajar", bawah: true },
+        { key: "interaktif", label: "Peraga Interaktif", short: "Peraga", href: "/interaktif", icon: "grid", grup: "Belajar" },
         { key: "tryout", label: "Tryout", href: "/tryout", icon: "clipboard", grup: "Belajar", segera: true },
         { ...latihan, label: "Latihan psikotes", short: "Latihan", grup: "Berlatih", bawah: true },
         { ...samapta, label: "Hasil Samapta", grup: "Berlatih" },
