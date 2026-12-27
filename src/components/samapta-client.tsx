@@ -12,7 +12,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { simpanPosSamapta, simpanTesSamapta } from "@/app/actions/samapta";
 import { fmt, isPosComplete, KLAS_TONE, normalizeDuration, normalizeTensi, posValuesBrief, posValuesWithScore, POS_TITLE } from "@/app/(ruang)/samapta/samapta-ui";
 import { initialActionState, type ActionState } from "@/lib/action-state";
-import { GAYA_RENANG, imtLabel, imtOf, parseDuration, pullLabel, type Klasifikasi, type Pos } from "@/lib/core/samapta";
+import { GAYA_RENANG, imtLabel, imtOf, MAKS_BLANGKO, parseDuration, pullLabel, type Klasifikasi, type Pos } from "@/lib/core/samapta";
 import { GARJAS_FIELDS, garjasAgeBand, isGarjasPos, type GarjasPos } from "@/lib/core/samapta-garjas";
 import { ActionForm, Field, SubmitButton } from "./form";
 import { Icon } from "./icon";
@@ -975,7 +975,7 @@ export function PrintMenu({ tesId, students, defaultBlank }: { tesId: string; st
     };
   }, [open]);
 
-  const clamp = (v: number) => Math.min(40, Math.max(1, v));
+  const clamp = (v: number) => Math.min(MAKS_BLANGKO, Math.max(1, v));
   return (
     <div className="sam-popw" ref={wrap}>
       <button type="button" className="btn" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
@@ -1031,7 +1031,7 @@ export function PrintMenu({ tesId, students, defaultBlank }: { tesId: string; st
                 -
               </button>
               <b aria-live="polite">{count}</b>
-              <button type="button" onClick={() => setCount((c) => clamp(c + 1))} aria-label="Tambah" disabled={count >= 40}>
+              <button type="button" onClick={() => setCount((c) => clamp(c + 1))} aria-label="Tambah" disabled={count >= MAKS_BLANGKO}>
                 +
               </button>
             </span>

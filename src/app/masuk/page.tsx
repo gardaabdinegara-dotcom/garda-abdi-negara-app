@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { masuk, masukCepat } from "@/app/actions/auth";
 import { AppInstallButton } from "@/components/app-install";
@@ -13,6 +13,8 @@ import { deps } from "@/lib/deps";
 import { getActor, safeNext } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Masuk" };
+
+export const viewport: Viewport = { themeColor: "#8d082c" };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 

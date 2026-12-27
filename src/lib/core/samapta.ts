@@ -192,6 +192,9 @@ export function samaptaSettings(t: Tables): SamaptaSettings {
 
 const round = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;
 
+/** Jumlah blangko kosong terbanyak sekali cetak; mengikuti kapasitas bawaan 50 siswa. */
+export const MAKS_BLANGKO = 50;
+
 /** Klasifikasi hasil akhir menurut batas lembaga (bawaan: ≥81 Baik Sekali, 61–80 Baik, 41–60 Cukup, ≤40 Kurang). */
 export function classify(value: number | null, s: Pick<SamaptaSettings, "baik_sekali" | "baik" | "cukup">): Klasifikasi | null {
   if (value === null) return null;

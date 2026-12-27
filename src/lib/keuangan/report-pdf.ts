@@ -3,7 +3,7 @@ import { autoTable, type Styles, type Table } from "jspdf-autotable";
 import type { ReportDocument, PdfTable } from "./report-document";
 
 export type PdfFonts = { regular: Uint8Array; bold: Uint8Array; logo?: Uint8Array };
-const ink = "#172B25", muted = "#54645D", green = "#295445", line = "#D8DFDA";
+const ink = "#2A1216", muted = "#66525A", brand = "#8D082C", line = "#E5D8D4";
 const clean = (value: string) => value.replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u00a0/g, " ").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
 function base64(bytes: Uint8Array) {
   let binary = "";
@@ -71,7 +71,7 @@ export function appendReportPages(doc: jsPDF, model: ReportDocument, pageNumbers
       startY: y, margin: { top: top + 3, bottom: height - bottom, left: margin, right: margin },
       tableWidth: contentWidth, theme: "plain", showHead: "everyPage", showFoot: "never", rowPageBreak: "avoid",
       styles: { font: "TerraceReport", fontStyle: "normal", fontSize: model.kind === "assets" ? 8 : 8.8, textColor: ink, cellPadding: { top: model.kind === "balance" ? .75 : 1.25, bottom: model.kind === "balance" ? .75 : 1.25, left: 2.3, right: 2.3 }, overflow: "linebreak", lineColor: line, lineWidth: { bottom: .15 }, valign: "middle" },
-      headStyles: { fontStyle: "bold", textColor: "#FFFFFF", fillColor: green, fontSize: 8.2, lineWidth: 0, cellPadding: 2.5 },
+      headStyles: { fontStyle: "bold", textColor: "#FFFFFF", fillColor: brand, fontSize: 8.2, lineWidth: 0, cellPadding: 2.5 },
       columnStyles: columns,
       head: [value.columns.map(c => clean(c.label))],
       body: value.rows.length ? value.rows.map(r => r.cells.map(clean)) : [[{ content: "Belum ada data pada periode ini.", colSpan: value.columns.length }]],
@@ -80,7 +80,7 @@ export function appendReportPages(doc: jsPDF, model: ReportDocument, pageNumbers
         const style = value.rows[hook.row.index]?.style;
         if (style) {
           hook.cell.styles.fontStyle = "bold";
-          hook.cell.styles.fillColor = style === "result" ? "#E6EEE8" : style === "section" ? "#F0F3F0" : "#F8F9F7";
+          hook.cell.styles.fillColor = style === "result" ? "#F8E3DE" : style === "section" ? "#F7EFEC" : "#FCF9F8";
           if (style === "result") hook.cell.styles.lineWidth = { top: .4, bottom: .4 };
         }
       },
@@ -131,9 +131,9 @@ export function appendReportPages(doc: jsPDF, model: ReportDocument, pageNumbers
     doc.setFont("TerraceReport", "normal"); doc.setFontSize(8.7); doc.setTextColor(muted);
     doc.text(periodLines, margin, headerY, { lineHeightFactor: 1.3 });
     headerY += periodLines.length * 4 + 2;
-    doc.setFont("TerraceReport", "bold"); doc.setFontSize(7.8); doc.setTextColor(green);
+    doc.setFont("TerraceReport", "bold"); doc.setFontSize(7.8); doc.setTextColor(brand);
     doc.text(clean(model.status), margin, headerY);
-    doc.setDrawColor(green); doc.setLineWidth(.5); doc.line(margin, top - 3, width - margin, top - 3);
+    doc.setDrawColor(brand); doc.setLineWidth(.5); doc.line(margin, top - 3, width - margin, top - 3);
     doc.setDrawColor(line); doc.setLineWidth(.2); doc.line(margin, height - 16, width - margin, height - 16);
     doc.setFont("TerraceReport", "normal"); doc.setFontSize(7); doc.setTextColor(muted);
     const footer: string[] = doc.splitTextToSize(clean(model.source + " | Data: " + model.dataTime + " | Terbit: " + model.issued), contentWidth - 29);

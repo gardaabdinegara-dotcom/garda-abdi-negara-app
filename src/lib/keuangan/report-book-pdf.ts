@@ -4,7 +4,7 @@ import type { AnnualReport } from "./report-book";
 import { pdfAmount } from "./report-document";
 import { appendReportPages, createReportPdf, type PdfFonts } from "./report-pdf";
 
-const ink = "#172B25", green = "#295445", muted = "#627168", soft = "#EDF2EB", border = "#D8DFDA", tan = "#B7A88B";
+const ink = "#2A1216", brand = "#8D082C", muted = "#6E5A60", soft = "#FAEBE7", border = "#E5D8D4", tan = "#D9A441", income = "#2C7A43";
 const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const clean = (v: string) => v.replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u00a0/g, " ").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
 const money = (n: number) => "Rp" + pdfAmount(n);
@@ -28,12 +28,12 @@ export function renderAnnualReportPdf(model: AnnualReport, fonts: PdfFonts) {
   }
   function common(showLogo = true) {
     if (fonts.logo && showLogo) doc.addImage(fonts.logo, "PNG", width - margin - 12, 10, 12, 12, "garda-official-logo", "FAST");
-    const end = paragraph(model.business.toUpperCase(), 16, 9.5, green, margin, content - (fonts.logo && showLogo ? 18 : 0), true);
-    doc.setDrawColor(green); doc.setLineWidth(.6); doc.line(margin, end + 2, width - margin, end + 2);
+    const end = paragraph(model.business.toUpperCase(), 16, 9.5, brand, margin, content - (fonts.logo && showLogo ? 18 : 0), true);
+    doc.setDrawColor(brand); doc.setLineWidth(.6); doc.line(margin, end + 2, width - margin, end + 2);
     return end + 15;
   }
   function box(y: number, height: number) { doc.setFillColor(soft); doc.roundedRect(margin, y, content, height, 3, 3, "F"); }
-  function fitted(value: string, x: number, y: number, maxWidth: number, size: number, color = green) {
+  function fitted(value: string, x: number, y: number, maxWidth: number, size: number, color = brand) {
     doc.setFont("TerraceReport", "bold"); doc.setFontSize(size);
     while (doc.getTextWidth(clean(value)) > maxWidth && size > 7) { size -= .5; doc.setFontSize(size); }
     label(value, x, y, size, true, color);
@@ -49,9 +49,9 @@ export function renderAnnualReportPdf(model: AnnualReport, fonts: PdfFonts) {
   if (fonts.logo) doc.addImage(fonts.logo, "PNG", width - margin - 33, y - 12, 33, 33, "garda-official-logo", "FAST");
   label("LAPORAN", margin, y, 29, true); y += 12;
   label("KEUANGAN", margin, y, 29, true); y += 17;
-  label("Tahun buku " + model.year, margin, y, 25, true, green); y += 10;
+  label("Tahun buku " + model.year, margin, y, 25, true, brand); y += 10;
   y = paragraph("1 Januari - 31 Desember " + model.year + " | Semua kas dan bank", y, 10) + 9;
-  box(y, 11); label(model.status, margin + 4, y + 7, 8.5, true, green); y += 22;
+  box(y, 11); label(model.status, margin + 4, y + 7, 8.5, true, brand); y += 22;
   const cards = [["PENDAPATAN JASA", t.income], ["LABA / RUGI BERSIH", t.netProfit], ["KAS DAN BANK AKHIR", t.closing]] as const;
   for (const [i, [title, value]] of cards.entries()) {
     const x = margin + i * 61.5;
@@ -89,13 +89,13 @@ export function renderAnnualReportPdf(model: AnnualReport, fonts: PdfFonts) {
   }
   model.monthly.forEach((m, i) => {
     const x = chartLeft + i * chartWidth / 12 + 3;
-    for (const [offset, value, color] of [[0, m.incoming, green], [4, m.outgoing, tan]] as const) {
+    for (const [offset, value, color] of [[0, m.incoming, income], [4, m.outgoing, tan]] as const) {
       const barHeight = Math.max(0, value) / ceiling * chartHeight;
       if (barHeight) { doc.setFillColor(color); doc.rect(x + offset, chartBottom - barHeight, 3.2, barHeight, "F"); }
     }
     label(months[i].slice(0, 3).toUpperCase(), x, chartBottom + 4.5, 6.5, false, muted);
   });
-  doc.setFillColor(green); doc.rect(margin, chartBottom + 10, 3, 3, "F");
+  doc.setFillColor(income); doc.rect(margin, chartBottom + 10, 3, 3, "F");
   label("Penerimaan", margin + 5, chartBottom + 12.5, 7.5, false, muted);
   doc.setFillColor(tan); doc.rect(margin + 34, chartBottom + 10, 3, 3, "F");
   label("Kas keluar", margin + 39, chartBottom + 12.5, 7.5, false, muted);
@@ -105,8 +105,8 @@ export function renderAnnualReportPdf(model: AnnualReport, fonts: PdfFonts) {
     startY: y, margin: { top: 38, bottom: 23, left: margin, right: margin }, tableWidth: content,
     theme: "plain", showHead: "everyPage", rowPageBreak: "avoid",
     styles: { font: "TerraceReport", fontSize: 8, textColor: ink, cellPadding: 1.8, lineColor: border, lineWidth: { bottom: .15 }, valign: "middle", halign: "right" },
-    headStyles: { fillColor: green, textColor: "#FFFFFF", fontStyle: "bold", fontSize: 7.5, cellPadding: 2.4 },
-    alternateRowStyles: { fillColor: "#F8FAF6" }, columnStyles: { 0: { cellWidth: 40, halign: "left" }, 1: { cellWidth: 35 }, 2: { cellWidth: 35 }, 3: { cellWidth: 35 }, 4: { cellWidth: 35 } },
+    headStyles: { fillColor: brand, textColor: "#FFFFFF", fontStyle: "bold", fontSize: 7.5, cellPadding: 2.4 },
+    alternateRowStyles: { fillColor: "#FCF8F6" }, columnStyles: { 0: { cellWidth: 40, halign: "left" }, 1: { cellWidth: 35 }, 2: { cellWidth: 35 }, 3: { cellWidth: 35 }, 4: { cellWidth: 35 } },
     head: [["Bulan", "Penerimaan", "Kas keluar", "Saldo akhir", "Laba / rugi"]],
     body: [...model.monthly.map((m, i) => [months[i], pdfAmount(m.incoming), pdfAmount(m.outgoing), pdfAmount(m.closing), pdfAmount(m.netProfit)]),
       ["TOTAL / POSISI AKHIR", pdfAmount(t.incoming), pdfAmount(t.outgoing), pdfAmount(t.closing), pdfAmount(t.netProfit)]],
@@ -149,11 +149,11 @@ export function renderAnnualReportPdf(model: AnnualReport, fonts: PdfFonts) {
   const entries = [{ title: "Ringkasan tahunan dan grafik", subtitle: "Arus kas 12 bulan dan penjelasan angka", startPage: summaryPage, pageCount: frontPages - summaryPage + 1 }, ...locations];
   for (const [i, entry] of entries.entries()) {
     const rowTop = y - 5;
-    label(i === 0 ? "R" : String(i).padStart(2, "0"), margin, y, 10, true, green);
+    label(i === 0 ? "R" : String(i).padStart(2, "0"), margin, y, 10, true, brand);
     label(entry.title, margin + 12, y, 11, true);
     label(entry.subtitle, margin + 12, y + 5.5, 8.2, false, muted);
     const end = entry.startPage + entry.pageCount - 1;
-    label(String(entry.startPage) + (end === entry.startPage ? "" : "-" + end), width - margin, y + 1, 11, true, green, "right");
+    label(String(entry.startPage) + (end === entry.startPage ? "" : "-" + end), width - margin, y + 1, 11, true, brand, "right");
     doc.link(margin, rowTop, content, 17, { pageNumber: entry.startPage, top: 0 });
     doc.setDrawColor(border); doc.setLineWidth(.2); doc.line(margin, y + 11, width - margin, y + 11);
     y += 23;

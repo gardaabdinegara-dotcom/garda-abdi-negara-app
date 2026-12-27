@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   // Font dan logo PDF dibaca dari disk oleh route laporan; pastikan ikut terbawa saat deploy.
   outputFileTracingIncludes: {
     "/keuangan/laporan/*": ["src/lib/keuangan/assets/**/*"],
+    // Tanda kurung siku berarti lain di pola ini, jadi [id] ditulis bintang.
+    "/materi/*": ["materi-pdf/*.pdf"],
+    "/materi/*/baca": ["materi-pdf/*.pdf"],
+    "/program": ["materi-pdf/*.pdf"],
   },
   async headers() {
     // Header keamanan tetap untuk semua respons; CSP dengan nonce dipasang di src/proxy.ts.

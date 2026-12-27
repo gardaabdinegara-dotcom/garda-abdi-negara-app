@@ -10,7 +10,7 @@ import { AppError, type Row, type Tables } from "./types";
 const MAX_CHANGE = 3600;
 const MAX_JOURNAL = 6500;
 const MAX_INFLATED = 32_000;
-const EDITABLE = new Set(["Operasi", "Pengguna", "Presensi", "Pengumpulan", "Latihan_Psikotes"]);
+const EDITABLE = new Set(["Operasi", "Pengguna", "Presensi", "Pengumpulan", "Latihan_Psikotes", "Pengaturan"]);
 
 type Entry = { name: string; value: string };
 

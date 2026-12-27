@@ -199,7 +199,7 @@ export async function loadOverview(actor: Actor): Promise<Overview> {
   return {
     byTrack,
     activeStudents: admin ? students.filter((s) => s.aktif).length : 0,
-    capacity: num(t.Pengaturan!.find((r) => r.key === "kapasitas_siswa")?.value, 30),
+    capacity: num(t.Pengaturan!.find((r) => r.key === "kapasitas_siswa")?.value, 50),
     activeClasses: admin ? classes.filter((c) => c.aktif).length : 0,
     activeEnrollments: admin ? enrollments.filter((e) => e.status === "AKTIF").length : 0,
     onLeave: admin ? enrollments.filter((e) => e.status === "CUTI").length : 0,

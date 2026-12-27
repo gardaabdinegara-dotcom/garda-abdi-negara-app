@@ -124,7 +124,7 @@ function activeStudentCount(t: Tables): number {
 }
 
 function ensureCapacity(t: Tables): void {
-  const capacity = num(setting(t, "kapasitas_siswa"), 30);
+  const capacity = num(setting(t, "kapasitas_siswa"), 50);
   if (activeStudentCount(t) >= capacity) {
     throw new AppError(`Kapasitas siswa aktif (${capacity}) sudah penuh. Ubah kapasitas di Pengaturan atau nonaktifkan siswa lain.`, "CAPACITY", 409);
   }

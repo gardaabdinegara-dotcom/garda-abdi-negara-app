@@ -20,6 +20,7 @@ import {
   type SesiHariIni,
 } from "@/components/dashboard";
 import { InfoPelatihCard } from "@/components/pengumuman";
+import { LanjutBelajar, MapelProgram } from "@/components/ruang-belajar";
 import { rp } from "@/components/keuangan";
 import { monthLabel } from "@/components/report-document";
 import { Badge, Empty, Notice } from "@/components/ui";
@@ -35,6 +36,7 @@ import { loadFinanceHome } from "@/lib/server/keuangan";
 import { loadInfoPelatih, type PengumumanView } from "@/lib/server/pengumuman";
 import { loadOverview, loadWaTemplates, type Overview } from "@/lib/server/queries";
 import { loadMySamapta, loadSamaptaOverview } from "@/lib/server/samapta";
+import { loadRuangBelajar, type RuangBelajar } from "@/lib/server/ruang-belajar";
 import { requireActor } from "@/lib/server/session";
 import { zonaLembaga } from "@/lib/server/zona";
 
@@ -53,7 +55,7 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
   const params = await searchParams;
   const role = actor.user.peran;
   const family = role === "SISWA" || role === "WALI";
-  const [overview, academic, money, samaptaStaff, samaptaMine, templates, info, zona] = await Promise.all([
+  const [overview, academic, money, samaptaStaff, samaptaMine, templates, info, zona, ruang] = await Promise.all([
     loadOverview(actor),
     loadAcademicHome(actor),
     loadFinanceHome(actor),
@@ -62,6 +64,7 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
     canManageStudents(actor) ? loadWaTemplates() : Promise.resolve(null),
     family ? loadInfoPelatih() : Promise.resolve([] as PengumumanView[]),
     zonaLembaga(),
+    role === "SISWA" ? loadRuangBelajar(actor) : Promise.resolve(null),
   ]);
 
   return (
@@ -69,7 +72,7 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
       {params.password === "diganti" ? <Notice tone="success">Password berhasil diganti. Perangkat lain sudah otomatis keluar.</Notice> : null}
       {canManageStudents(actor) && academic.kind === "staff" && templates ? <AdminHome actor={actor} overview={overview} academic={academic} money={money} samapta={samaptaStaff} templates={templates} zona={zona} /> : null}
       {role === "PENGAJAR" && academic.kind === "staff" ? <TeacherHome actor={actor} overview={overview} academic={academic} samapta={samaptaStaff} zona={zona} /> : null}
-      {family && academic.kind === "family" ? <FamilyHome actor={actor} academic={academic} money={money} samapta={samaptaMine} info={info} zona={zona} /> : null}
+      {family && academic.kind === "family" ? <FamilyHome actor={actor} academic={academic} money={money} samapta={samaptaMine} info={info} zona={zona} ruang={ruang} /> : null}
     </div>
   );
 }
@@ -359,7 +362,7 @@ function TeacherHome({ actor, overview, academic, samapta, zona }: { actor: Acto
 
 // ---------------------------------------------------------------- Siswa & wali
 
-function FamilyHome({ actor, academic, money, samapta, info, zona }: { actor: Actor; academic: FamilyAcademic; money: FinanceHome; samapta: SamaptaMine; info: PengumumanView[]; zona: string }) {
+function FamilyHome({ actor, academic, money, samapta, info, zona, ruang }: { actor: Actor; academic: FamilyAcademic; money: FinanceHome; samapta: SamaptaMine; info: PengumumanView[]; zona: string; ruang: RuangBelajar | null }) {
   const wali = actor.user.peran === "WALI";
   if (academic.family.length === 0) {
     return (
@@ -387,18 +390,28 @@ function FamilyHome({ actor, academic, money, samapta, info, zona }: { actor: Ac
     else if (next) chips.push({ icon: "receipt", label: `Cicilan berikutnya ${formatDate(next.date)} · ${rpShort(next.amount)}`, href: "/keuangan/tagihan" });
   }
   if (latest?.entry.score.klas) chips.push({ icon: "run", label: `${latest.test.nama}: ${latest.entry.score.klas}`, href: "/samapta" });
+  const panggilan = wali ? firstName(actor) : (first.student.nama.split(/\s+/).find((w) => !/^(muh\.?|muhamad|muhammad|a\.?)$/i.test(w)) ?? firstName(actor));
   const sessionsToday = academic.family.reduce((sum, item) => sum + item.todays.length, 0);
 
   return (
     <>
       <div className="dash-hero-row">
-        <Hero
-          eyebrow={formatToday(zona)}
-          title={`${greeting(zona)}, ${wali ? firstName(actor) : first.student.nama.split(/\s+/).find((w) => !/^(muh\.?|muhamad|muhammad|a\.?)$/i.test(w)) ?? firstName(actor)}`}
-          text={chips.length ? `Ada ${chips.length} hal yang perlu kamu perhatikan.` : sessionsToday ? `Ada ${sessionsToday} sesi hari ini.` : wali ? "Perkembangan anak yang ditautkan ke akun Anda." : "Tidak ada sesi hari ini. Tetap semangat berlatih."}
-          chips={chips}
-          action={wali && FITUR.tagihan ? { href: "/keuangan/tagihan", label: "Lihat tagihan" } : { href: "/akademik", label: "Buka presensi" }}
-        />
+        {ruang && !wali ? (
+          <LanjutBelajar
+            ruang={ruang}
+            sapa={`${greeting(zona)}, ${panggilan}`}
+            info={sessionsToday ? `Presensi: ${sessionsToday} sesi hari ini` : "Presensi: tidak ada sesi hari ini"}
+            chips={chips}
+          />
+        ) : (
+          <Hero
+            eyebrow={formatToday(zona)}
+            title={`${greeting(zona)}, ${panggilan}`}
+            text={chips.length ? `Ada ${chips.length} hal yang perlu kamu perhatikan.` : sessionsToday ? `Ada ${sessionsToday} sesi hari ini.` : wali ? "Perkembangan anak yang ditautkan ke akun Anda." : "Tidak ada sesi hari ini. Tetap semangat berlatih."}
+            chips={chips}
+            action={wali && FITUR.tagihan ? { href: "/keuangan/tagihan", label: "Lihat tagihan" } : { href: "/akademik", label: "Buka presensi" }}
+          />
+        )}
         {/* Di ponsel tepat di bawah sapaan; di layar lebar selebar baris di bawah sapaan dan kehadiran. */}
         <InfoPelatihCard items={info} zona={zona} />
         <RingCard
@@ -410,6 +423,7 @@ function FamilyHome({ actor, academic, money, samapta, info, zona }: { actor: Ac
           caption={`Hadir ${first.summary.hadir} dari ${first.summary.total} sesi · ${disciplineLabel(first.summary.persen)}`}
         />
       </div>
+      {ruang && !wali ? <MapelProgram ruang={ruang} /> : null}
 
       {academic.family.map((item) => {
         const bill = money?.kind === "family" ? money.children.find((c) => c.siswa_id === item.student.siswa_id) : undefined;

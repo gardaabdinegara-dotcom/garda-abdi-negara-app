@@ -11,14 +11,14 @@
   --pr-rsoft: var(--danger-soft);
   --pr-blue: var(--info);
   --pr-bsoft: var(--info-soft);
-  /* Tombol utama di atas kartu hijau: putih di mode terang, hijau muda di mode gelap. */
+  /* Tombol utama di atas kartu merah: putih di mode terang, merah muda pucat di mode gelap. */
   --pr-hb-bg: var(--surface);
   --pr-hb-ink: var(--primary);
 }
 
 html[data-color-mode="dark"] .pr {
-  --pr-hb-bg: var(--primary);
-  --pr-hb-ink: var(--on-primary);
+  --pr-hb-bg: #ffe0da;
+  --pr-hb-ink: #6b0a26;
 }
 
 .page.pr {

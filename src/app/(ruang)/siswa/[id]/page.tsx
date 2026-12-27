@@ -24,6 +24,9 @@ import { canManageSamapta } from "@/lib/core/samapta";
 import { nomorWa } from "@/lib/core/wa";
 import { loadSamaptaStudent } from "@/lib/server/samapta";
 import { loadRingkasLatihanSiswa } from "@/lib/server/latihan";
+import { simpanProgramSiswa } from "@/app/actions/ruang-belajar";
+import { PROGRAM, PROGRAM_KEYS, type ProgramKey } from "@/lib/core/ruang-belajar";
+import { loadProgramSiswa } from "@/lib/server/ruang-belajar";
 import { requireActor } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Profil siswa" };
@@ -55,12 +58,13 @@ export default async function StudentPage({ params, searchParams }: { params: Pa
   const search = await searchParams;
   const [profile, catalog, settings] = await Promise.all([loadStudentProfile(actor, decodeURIComponent(id)), loadCatalog(), loadSettings()]);
   const { student, enrollments, accounts, canManage } = profile;
-  const [academic, bills, money, samapta, latihan] = await Promise.all([
+  const [academic, bills, money, samapta, latihan, programBelajar] = await Promise.all([
     loadStudentAcademic(actor, student.siswa_id),
     FITUR.tagihan ? loadStudentBills(actor, student.siswa_id) : Promise.resolve(null),
     canManage && FITUR.tagihan ? loadTariffs(actor) : Promise.resolve(null),
     canManageSamapta(actor) ? loadSamaptaStudent(actor, student.siswa_id) : Promise.resolve(null),
     loadRingkasLatihanSiswa(actor, student.siswa_id),
+    canManage ? loadProgramSiswa(student.siswa_id) : Promise.resolve([] as ProgramKey[]),
   ]);
   const lastTest = samapta?.history.at(-1) ?? null;
   const programs = new Map(catalog.programs.map((p) => [p.program_id, p.nama_program]));
@@ -162,6 +166,28 @@ export default async function StudentPage({ params, searchParams }: { params: Pa
             ) : null}
           </div>
 
+          {canManage ? (
+            <section className="card" id="program">
+              <div className="card-head">
+                <div>
+                  <h2>Program belajar</h2>
+                  <p>Menentukan materi yang tampil untuk siswa ini. Boleh lebih dari satu.</p>
+                </div>
+              </div>
+              <ActionForm action={simpanProgramSiswa} operationId={randomUUID()}>
+                <input type="hidden" name="siswa_id" value={student.siswa_id} />
+                <div className="rb-centang">
+                  {PROGRAM_KEYS.map((p) => (
+                    <label key={p}>
+                      <input type="checkbox" name="program" value={p} defaultChecked={programBelajar.includes(p)} />
+                      {PROGRAM[p].nama}
+                    </label>
+                  ))}
+                </div>
+                <SubmitButton size="sm">Simpan program</SubmitButton>
+              </ActionForm>
+            </section>
+          ) : null}
           {canManage ? <PembayaranSiswaCard siswaId={student.siswa_id} /> : null}
 
           <section className="card sp-data">

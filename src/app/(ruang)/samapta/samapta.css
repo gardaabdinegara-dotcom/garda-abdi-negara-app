@@ -7,11 +7,11 @@
   --sam-k2: #2b67b1;
   --sam-k3: #cf7a14;
   --sam-k4: #a52a2a;
-  --sam-hero-btn: #f4f6ec;
-  --sam-hero-btn-ink: #2f3b1a;
+  --sam-hero-btn: #ffffff;
+  --sam-hero-btn-ink: #6b0a26;
   --sam-hero-soft: #ffffff1f;
   --sam-hero-line: #ffffff2b;
-  --sam-hero-fill: #dfe9c2;
+  --sam-hero-fill: #ffd98a;
 }
 
 html[data-color-mode="dark"] {

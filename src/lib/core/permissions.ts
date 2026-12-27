@@ -51,7 +51,13 @@ export interface MenuItem {
   /** Label pendek untuk navigasi bawah di ponsel. */
   short?: string;
   href: string;
-  icon: "home" | "users" | "book" | "wallet" | "settings" | "user" | "check" | "chart" | "file" | "more" | "run" | "receipt" | "target" | "bell";
+  icon: "home" | "users" | "book" | "wallet" | "settings" | "user" | "check" | "chart" | "file" | "more" | "run" | "receipt" | "target" | "bell" | "clock" | "clipboard" | "grid";
+  /** Judul kelompok di menu samping; ditulis sekali saat kelompoknya berganti. */
+  grup?: string;
+  /** Fitur yang belum jadi: diberi tanda "Segera". */
+  segera?: boolean;
+  /** Tampil di navigasi bawah ponsel. Bila tidak ada yang ditandai, empat menu pertama yang tampil. */
+  bawah?: boolean;
 }
 
 /**
@@ -76,6 +82,7 @@ export function menuFor(actor: Actor): MenuItem[] {
       const items: MenuItem[] = [home, presensi, samapta];
       if (canViewFinance(actor)) items.push({ key: "keuangan", label: "Keuangan", href: "/keuangan", icon: "wallet" });
       items.push({ ...latihan, label: "Latihan siswa" });
+      items.push({ key: "program", label: "Program & konten", short: "Program", href: "/program", icon: "book" });
       items.push({ key: "pengumuman", label: "Pengumuman", href: "/pengumuman", icon: "bell" });
       items.push({ key: "siswa", label: "Siswa", href: "/siswa", icon: "users" }, ...hidden);
       items.push({ key: "pengaturan", label: "Pengaturan", href: "/pengaturan", icon: "settings" }, guide);
@@ -85,14 +92,17 @@ export function menuFor(actor: Actor): MenuItem[] {
       return [home, presensi, samapta, ...hidden, me, guide];
     case "SISWA":
       return [
-        home,
-        presensi,
-        { ...samapta, label: "Hasil Samapta" },
-        latihan,
+        { ...home, grup: "Belajar", bawah: true },
+        { key: "materi", label: "Materi", href: "/materi", icon: "book", grup: "Belajar", bawah: true },
+        { key: "kelas", label: "Kelas video", short: "Kelas", href: "/kelas", icon: "grid", grup: "Belajar", segera: true },
+        { key: "tryout", label: "Tryout", href: "/tryout", icon: "clipboard", grup: "Belajar", segera: true },
+        { ...latihan, label: "Latihan psikotes", short: "Latihan", grup: "Berlatih", bawah: true },
+        { ...samapta, label: "Hasil Samapta", grup: "Berlatih" },
+        { ...presensi, grup: "Bimbel", bawah: true },
         ...(FITUR.tagihan ? [{ key: "tagihan", label: "Tagihan", href: "/keuangan/tagihan", icon: "receipt" } as MenuItem] : []),
         ...hidden,
-        me,
-        guide,
+        { ...me, grup: "Bimbel" },
+        { ...guide, grup: "Bimbel" },
       ];
     case "WALI":
       return [

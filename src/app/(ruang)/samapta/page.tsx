@@ -8,7 +8,7 @@ import { CreateTestSheet } from "@/components/samapta-client";
 import { GrafikPerkembangan, MateriPerkembangan } from "@/components/samapta-perkembangan";
 import { SamIcon } from "@/components/samapta-icon";
 import { Empty } from "@/components/ui";
-import { canManageSamapta, POS } from "@/lib/core/samapta";
+import { canManageSamapta, MAKS_BLANGKO, POS } from "@/lib/core/samapta";
 import type { Actor } from "@/lib/core/types";
 import { loadMySamapta, loadSamaptaOverview, type TestSummary } from "@/lib/server/samapta";
 import { getActor, requireActor } from "@/lib/server/session";
@@ -36,7 +36,7 @@ async function StaffOverview({ actor, openCreate }: { actor: Actor; openCreate: 
   const running = data.tests.find((s) => s.test.status === "BERJALAN");
   const others = data.tests.filter((s) => s !== running);
   const latest = data.tests[0];
-  const blankDefault = latest ? Math.min(40, Math.max(1, latest.peserta)) : 10;
+  const blankDefault = latest ? Math.min(MAKS_BLANGKO, Math.max(1, latest.peserta)) : 10;
   const create = (
     <CreateTestSheet
       operationId={randomUUID()}
@@ -115,7 +115,7 @@ async function StaffOverview({ actor, openCreate }: { actor: Actor; openCreate: 
               Jumlah lembar
             </label>
             <select id="jumlah-blangko" name="jumlah" defaultValue={String(blankDefault)}>
-              {Array.from(new Set([1, 5, 10, 15, 20, 25, 30, 35, 40, blankDefault]))
+              {Array.from(new Set([1, 5, 10, 15, 20, 25, 30, 35, 40, 45, MAKS_BLANGKO, blankDefault]))
                 .sort((a, b) => a - b)
                 .map((n) => (
                   <option key={n} value={n}>

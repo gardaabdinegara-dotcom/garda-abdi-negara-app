@@ -334,7 +334,7 @@ export const DEFAULT_SETTINGS: Record<string, string | number> = {
   lokasi: "",
   zona_waktu: "Asia/Jakarta",
   toleransi_terlambat_menit: 10,
-  kapasitas_siswa: 30,
+  kapasitas_siswa: 50,
   predikat_a: 80,
   predikat_b: 60,
   predikat_c: 40,

@@ -83,6 +83,13 @@ describe("kode siswa", () => {
     rejects(() => setStudentActive(t, first, true, ctx(), admin), "CAPACITY");
   });
 
+  test("kapasitas bawaan 50: siswa ke-50 diterima, ke-51 ditolak", async () => {
+    const t = await emptyTables();
+    for (let i = 1; i <= 50; i++) createStudent(t, student(`Siswa ${i}`), ctx(), admin);
+    rejects(() => createStudent(t, student("Siswa 51"), ctx(), admin), "CAPACITY");
+    assert.equal(t.Siswa!.length, 50);
+  });
+
   test("hanya owner dan admin yang bisa menambah siswa", async () => {
     const t = await emptyTables();
     for (const role of ["PENGAJAR", "SISWA", "WALI"] as const) rejects(() => createStudent(t, student("Xena"), ctx(), actor(role)), "FORBIDDEN");

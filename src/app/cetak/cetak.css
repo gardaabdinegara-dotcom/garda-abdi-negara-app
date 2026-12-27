@@ -5,14 +5,14 @@
 /* ---------------------------------------------------------------- Layar */
 
 .cetak {
-  --cetak-backdrop: #d6d5cf;
+  --cetak-backdrop: #dcd3d0;
   min-height: 100dvh;
   background: var(--cetak-backdrop);
   color: var(--ink);
 }
 
 html[data-color-mode="dark"] .cetak {
-  --cetak-backdrop: #24271f;
+  --cetak-backdrop: #241519;
 }
 
 .cetak-bar {

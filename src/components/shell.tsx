@@ -10,6 +10,7 @@ import { Icon } from "./icon";
 import { BottomNav, SideNav } from "./nav";
 import { ThemeToggle } from "./theme-toggle";
 import { UjiSiswaBanner } from "./uji-siswa-banner";
+import "./ruang-belajar.css";
 
 export function Wordmark() {
   return (
@@ -29,7 +30,7 @@ export function Wordmark() {
  * Kerangka halaman setelah masuk.
  * Desktop: menu samping + bar atas berisi pencarian. Tablet: menu ikon. Ponsel: bar atas ringkas + menu bawah.
  */
-export function Shell({ actor, preview = false, testId, zona, children }: { actor: Actor; preview?: boolean; testId?: string; zona: string; children: React.ReactNode }) {
+export function Shell({ actor, preview = false, testId, zona, program, children }: { actor: Actor; preview?: boolean; testId?: string; zona: string; program?: { nama: string; sampul: string }; children: React.ReactNode }) {
   const items = menuFor(actor);
   const name = actor.user.nama;
   const short = initials(name);
@@ -50,7 +51,16 @@ export function Shell({ actor, preview = false, testId, zona, children }: { acto
             <small>Garda Abdi Negara</small>
           </span>
         </Link>
-        <span className="sidebar-label">MENU</span>
+        {program ? (
+          <Link href="/program-saya" className="rb-samping" title={`Program: ${program.nama}`}>
+            <img src={program.sampul} alt="" width={36} height={44} />
+            <span>
+              <small>Program kamu</small>
+              <b>{program.nama}</b>
+            </span>
+          </Link>
+        ) : null}
+        {items[0]?.grup ? null : <span className="sidebar-label">MENU</span>}
         <SideNav items={items} />
         <div className="sidebar-foot">
           <Link href="/akun-saya" className="sidebar-user" title={`Akun saya: ${name}`}>

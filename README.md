@@ -68,9 +68,9 @@ Tanpa langkah ini, mode Sheets menampilkan galat "Header tab Siswa berubah".
 Fitur pendukung:
 
 - Kode siswa otomatis `GAN-0001`, `GAN-0002`, dst. Kode tidak pernah ganda. Kode siswa yang **dihapus** langsung dipakai siswa baru berikutnya (kode bebas terkecil), beserta username akunnya; siswa yang hanya dinonaktifkan tetap memegang kodenya.
-- Kapasitas siswa aktif ditegakkan (bawaan 30).
+- Kapasitas siswa aktif ditegakkan (bawaan 50).
 - Password sementara 16 karakter, hanya ditampilkan sekali dan wajib diganti saat pertama masuk.
-- Tampilan "Profesional modern" dengan palet hijau army dan oranye, mode terang dan gelap:
+- Tampilan "Profesional modern" dengan palet Merah Garda (hijau hanya untuk arti berhasil dan uang masuk), mode terang dan gelap:
   - **Desktop:** menu samping dan pencarian siswa.
   - **Tablet:** menu berupa ikon.
   - **Ponsel:** bar atas ringkas dan menu bawah 5 tombol.
@@ -306,6 +306,7 @@ Skrip uji browser itu belum dimasukkan ke folder ini.
 src/
   app/                 halaman (App Router) dan Server Actions (app/actions)
     (ruang)/           halaman setelah masuk: beranda, siswa, pengaturan (termasuk sistem), akademik (jadwal, sesi, nilai, tugas, kesehatan, rapor, ekspor CSV), keuangan, panduan, akun-saya, menu
+    page.tsx           halaman depan untuk umum (landing page), gayanya di landing.module.css; tidak membaca data siswa
     masuk/, ganti-password/, qr-presensi/
   components/          kerangka (menu samping/bawah), navigasi, form, komponen tampilan, dan dashboard Beranda
   lib/

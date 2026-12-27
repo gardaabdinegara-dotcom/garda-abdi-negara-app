@@ -1,4 +1,4 @@
-/* Ruang Garda — gaya "Profesional modern", palet hijau army dan oranye (terang/gelap/cetak). */
+/* Ruang Garda — gaya "Profesional modern", palet Merah Garda (terang/gelap/cetak). */
 
 /*
  * "only light": aplikasi punya tema gelapnya sendiri (tombol bulan/matahari). Kata "only" mencegah browser HP
@@ -7,86 +7,86 @@
  */
 :root {
   color-scheme: only light;
-  --bg: #f4f3ee;
+  --bg: #fbf6f3;
   --surface: #ffffff;
-  --surface-soft: #efede4;
-  --ink: #1c2014;
-  --muted: #5c6150;
-  --secondary: #464b3a;
-  --line: #e4e1d6;
-  --border: #d8d4c6;
-  --primary: #4b5d2a;
-  --primary-strong: #3c4b20;
-  --primary-soft: #eaeedd;
+  --surface-soft: #f8ede9;
+  --ink: #2a0f15;
+  --muted: #6e5559;
+  --secondary: #573e44;
+  --line: #efe0db;
+  --border: #e0cbc5;
+  --primary: #b10f3a;
+  --primary-strong: #8d082c;
+  --primary-soft: #fce4df;
   --on-primary: #ffffff;
   /* Kartu sambutan bergradasi di Beranda. */
-  --hero: linear-gradient(120deg, #2f3b1a 0%, #4b5d2a 55%, #5b6f33 100%);
+  --hero: radial-gradient(60% 120% at 100% 100%, #e8622b 0, #d13c2a80 40%, #0000 74%), linear-gradient(115deg, #8d082c, #b30f3a 55%, #8d082c);
   --hero-ink: #ffffff;
-  --hero-muted: #f1f4e6;
+  --hero-muted: #ffe6e0;
   --hero-chip: #00000030;
-  --hero-shadow: #2f3b1a;
-  --hero-action-ink: #3c4b20;
-  --hero-action-hover: #f1f4e6;
-  --hero-accent: #ffb35c;
-  --success: #2e6b34;
-  --success-soft: #e5f1e2;
-  --warning: #8a4b0a;
-  --warning-soft: #fdeedd;
-  --danger: #9c2f1f;
-  --danger-soft: #f9e8e4;
+  --hero-shadow: #7a0a2a;
+  --hero-action-ink: #8d082c;
+  --hero-action-hover: #ffe6e0;
+  --hero-accent: #ffc247;
+  --success: #25703a;
+  --success-soft: #e2f3e3;
+  --warning: #7a5600;
+  --warning-soft: #fff0c7;
+  --danger: #a63c06;
+  --danger-soft: #fdeadb;
   --info: #275b87;
   --info-soft: #e6f0f9;
   --violet: #7a5c1e;
-  --violet-soft: #f3ecd9;
-  /* Warna grafik: hijau army, oranye, dan merah bata. */
-  --chart-1: #4b5d2a;
-  --chart-2: #e07a1f;
-  --chart-3: #9c2f1f;
-  --chart-track: #e7e5da;
+  --violet-soft: #fbeecb;
+  /* Warna grafik: merah Garda, kuning, dan ungu abu. */
+  --chart-1: #b10f3a;
+  --chart-2: #eb9a1c;
+  --chart-3: #7d6b86;
+  --chart-track: #f1e4df;
   --nav: #ffffff;
-  --nav-ink: #464b3a;
+  --nav-ink: #573e44;
   --radius: 20px;
   --radius-sm: 12px;
-  --shadow: 0 1px 2px #0000000d, 0 8px 24px -16px #4b5d2a40;
+  --shadow: 0 1px 2px #0000000d, 0 8px 24px -16px #7a0a2a40;
   --heading: var(--font-jakarta), system-ui, sans-serif;
   --body: var(--font-jakarta), system-ui, sans-serif;
 }
 
 html[data-color-mode="dark"] {
   color-scheme: dark;
-  --bg: #10120c;
-  --surface: #181b12;
-  --surface-soft: #20241a;
-  --ink: #ecefe3;
-  --muted: #a9ae99;
-  --secondary: #c3c8b3;
-  --line: #2b3022;
-  --border: #363c2b;
-  --primary: #c3d68a;
-  --primary-strong: #d4e3a3;
-  --primary-soft: #2b3519;
-  --on-primary: #1f2810;
-  --hero: linear-gradient(120deg, #1d2410 0%, #34401c 55%, #4b5d2a 100%);
+  --bg: #14090c;
+  --surface: #1f1115;
+  --surface-soft: #2b171c;
+  --ink: #fdefec;
+  --muted: #c0a5a6;
+  --secondary: #d8bfbf;
+  --line: #38222a;
+  --border: #4d3038;
+  --primary: #ff8397;
+  --primary-strong: #ffa3b2;
+  --primary-soft: #451c28;
+  --on-primary: #2b0610;
+  --hero: radial-gradient(60% 120% at 100% 100%, #b04a22 0, #96291f80 40%, #0000 74%), linear-gradient(115deg, #5a0a20, #7d0a29 55%, #56081d);
   --hero-ink: #ffffff;
-  --hero-muted: #dfe6c8;
+  --hero-muted: #ffe0da;
   --hero-chip: #00000040;
   --hero-shadow: #000000;
-  --success: #a8d38a;
-  --success-soft: #22351a;
-  --warning: #ffb066;
-  --warning-soft: #3a2a15;
-  --danger: #ff9a8a;
-  --danger-soft: #45231e;
+  --success: #93d6a0;
+  --success-soft: #17351f;
+  --warning: #f3c65a;
+  --warning-soft: #3b2e10;
+  --danger: #ffa06e;
+  --danger-soft: #472413;
   --info: #8cc3f0;
   --info-soft: #1b3044;
-  --violet: #e0c98a;
-  --violet-soft: #352c16;
-  --chart-1: #b5cc6e;
-  --chart-2: #ff9f4a;
-  --chart-3: #ff8a7a;
-  --chart-track: #262b1d;
-  --nav: #14170f;
-  --nav-ink: #c3c8b3;
+  --violet: #e8cc86;
+  --violet-soft: #3a2d14;
+  --chart-1: #ff8397;
+  --chart-2: #f0b145;
+  --chart-3: #b3a2bd;
+  --chart-track: #332027;
+  --nav: #180c10;
+  --nav-ink: #d8bfbf;
   --shadow: 0 1px 2px #00000066, 0 10px 30px -18px #000000cc;
 }
 
@@ -513,7 +513,7 @@ dialog:focus-visible {
 }
 
 .app-install-dialog::backdrop {
-  background: #10120c99;
+  background: #14090c99;
 }
 
 .app-install-dialog .app-install-title {
@@ -1493,6 +1493,20 @@ textarea:focus {
 }
 
 /* ---------------------------------------------------------------- Halaman masuk */
+
+/* Panel halaman masuk: garis lintasan dan cahaya jingga di sudut kanan atas, senada dengan halaman depan. */
+.welcome {
+  --hero-rings: radial-gradient(
+    circle at 100% 0,
+    #0000 129px, #ffffff24 130px 132px, #0000 133px 189px, #ffffff24 190px 192px, #0000 193px 249px,
+    #ffffff1f 250px 252px, #0000 253px 309px, #ffffff1a 310px 312px, #0000 313px
+  );
+  --hero: var(--hero-rings), radial-gradient(60% 46% at 100% 0, #ff8a3c 0, #f0502f8c 42%, #0000 76%), linear-gradient(115deg, #8d082c, #b30f3a 52%, #7a0726);
+}
+
+html[data-color-mode="dark"] .welcome {
+  --hero: var(--hero-rings), radial-gradient(60% 46% at 100% 0, #d9652a 0, #b0332299 42%, #0000 76%), linear-gradient(115deg, #4d0518, #7d0a29 52%, #43040f);
+}
 
 .welcome {
   min-height: 100dvh;
@@ -2475,13 +2489,13 @@ textarea:disabled {
     color-scheme: light;
     --bg: #fff;
     --surface: #fff;
-    --surface-soft: #f1f3ed;
+    --surface-soft: #f7efec;
     --ink: #222;
     --muted: #555;
     --line: #ccc;
     --border: #ccc;
-    --primary: #356c51;
-    --primary-soft: #e8efdf;
+    --primary: #b10f3a;
+    --primary-soft: #fbe7e2;
     --on-primary: #fff;
   }
 
@@ -3099,3 +3113,81 @@ table.data th.num {
 .uji-siswa-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .uji-siswa-actions .btn { min-height: 32px; }
 .uji-siswa-actions a.btn { color: var(--ink); margin: 0; text-decoration: none; }
+
+/* ---------------------------------------------------------------- Arti warna */
+
+/* Hijau tetap berarti baik: hadir, naik, selesai, tersimpan, dan uang masuk. */
+.tone-green,
+.pr-ok,
+.pr-overview .is-hadir,
+.pr-sbar .h,
+.pr-steps .done,
+.s-hadir .pr-ava,
+.s-telat .pr-ava,
+.s-hadir small,
+.sam-d.is-up,
+.sam-dot.is-ok,
+.sam-pk-pill.is-up,
+.sam-slist-st.is-ok,
+.sam-spill.is-selesai,
+.sam-tile-ok,
+.sam-saved,
+.sam-lastsv,
+.sam-fm-done-ic,
+.lp-tren.is-up,
+.lt-tgt-msg.is-up,
+.perubahan-siswa-median[data-arah="naik"],
+.kg-ic.in,
+.kg-amt-in,
+.kg-toast,
+.kg-big,
+.pr-pill {
+  --primary: var(--success);
+  --primary-soft: var(--success-soft);
+  --pr-psoft: var(--success-soft);
+  --primary-strong: var(--success);
+  --on-primary: var(--surface);
+}
+
+.kg-acts .btn.kg-btn-in {
+  --primary: #25703a;
+  --primary-strong: #1c5a2d;
+  --on-primary: #ffffff;
+}
+
+/* Mode gelap: bidang penuh memakai merah pekat; merah muda hanya untuk tulisan dan garis. */
+html[data-color-mode="dark"]
+  :is(
+    .btn:not(.btn-secondary, .btn-ghost, .btn-danger, .kg-btn-in),
+    .sidelink[aria-current="page"],
+    .tab[aria-current="page"],
+    .appbar-avatar,
+    .sidebar-user .avatar,
+    .app-install-num,
+    .pr-btn:not(.ghost),
+    .pr-sw.on,
+    .pr-switch:checked,
+    .pr-date.today,
+    .pr-chip:has(input:checked),
+    .pr-days input:checked + span,
+    .bp-sw.on,
+    .bp-switch:checked,
+    .png-tg input[type="checkbox"]:checked,
+    .sam-btn,
+    .sam-fchip[aria-pressed="true"],
+    .sam-gy button[aria-pressed="true"],
+    .sam-tests a[aria-current="page"],
+    .kl-tabs a[aria-current="page"],
+    .kl-kamu-tag,
+    .lp-jenis a[aria-current="page"],
+    .lp-tgt-chips a[aria-current="true"],
+    .lt-chip.is-on,
+    .lt-day.is-target,
+    .lt-seg button[aria-pressed="true"],
+    .dr-chip.is-on,
+    .kg-chip.on
+  ) {
+  --primary: #c4224a;
+  --primary-strong: #d8335b;
+  --on-primary: #ffffff;
+}

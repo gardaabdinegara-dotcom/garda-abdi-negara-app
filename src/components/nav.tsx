@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Fragment } from "react";
 import type { MenuItem } from "@/lib/core/permissions";
 import { Icon } from "./icon";
 
@@ -21,11 +22,15 @@ export function SideNav({ items }: { items: MenuItem[] }) {
   const current = activeHref(pathname, items);
   return (
     <nav className="sidenav" aria-label="Menu utama">
-      {items.map((item) => (
-        <Link key={item.key} href={item.href} className="sidelink" title={item.label} aria-current={item.href === current ? "page" : undefined}>
-          <Icon name={item.icon} />
-          <span>{item.label}</span>
-        </Link>
+      {items.map((item, i) => (
+        <Fragment key={item.key}>
+          {item.grup && item.grup !== items[i - 1]?.grup ? <span className="sidebar-label">{item.grup}</span> : null}
+          <Link href={item.href} className="sidelink" title={item.label} aria-current={item.href === current ? "page" : undefined}>
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+            {item.segera ? <span className="rb-tanda">Segera</span> : null}
+          </Link>
+        </Fragment>
       ))}
     </nav>
   );
@@ -35,8 +40,10 @@ export function SideNav({ items }: { items: MenuItem[] }) {
 export function BottomNav({ items }: { items: MenuItem[] }) {
   const pathname = usePathname();
   const more: MenuItem = { key: "lainnya", label: "Lainnya", href: "/menu", icon: "more" };
-  const shown = items.length > 5 ? [...items.slice(0, 4), more] : items;
-  const hidden = items.length > 5 ? items.slice(4) : [];
+  const pilihan = items.filter((item) => item.bawah);
+  const utama = pilihan.length ? pilihan : items.slice(0, 4);
+  const shown = items.length > 5 ? [...utama, more] : items;
+  const hidden = items.length > 5 ? items.filter((item) => !utama.includes(item)) : [];
   let current = activeHref(pathname, shown);
   if (pathname === "/menu" || activeHref(pathname, hidden)) current = "/menu";
   return (

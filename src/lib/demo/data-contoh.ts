@@ -1,6 +1,8 @@
 // Data contoh untuk MODE PRATINJAU (khusus owner/admin). Semuanya fiktif dan hanya hidup di memori server:
 // tidak pernah ditulis ke Google Sheets. Dibuat dengan fungsi domain yang sama dengan aplikasi, jadi aturan,
 // perhitungan, laporan, dan blangko berjalan persis seperti data asli.
+import { MODUL } from "../core/modul-data";
+import { KONTEN_KEY, materiKey, programKey } from "../core/ruang-belajar";
 import { localClock } from "../core/akademik";
 import { createStudent } from "../core/domain";
 import { hitungHasil, JENIS_LATIHAN, PRESET, type Bagian, type DurasiLatihan, type JenisLatihan } from "../core/latihan";
@@ -317,6 +319,12 @@ export function buildDemoData(viewer: User, nowIso = new Date().toISOString()): 
 
   // ---------------------------------------------------------------- Target latihan mingguan (contoh)
   inti.Pengaturan!.push({ key: "latihan_target", value: JSON.stringify({ jenis: "kraepelin", durasi: "standar", kali: 3 }), updated_at: wib(today, "07:00"), updated_by: actor.user.user_id });
+
+  // ---------------------------------------------------------------- Ruang belajar (contoh)
+  const aturan = (key: string, value: unknown) => inti.Pengaturan!.push({ key, value: JSON.stringify(value), updated_at: wib(today, "07:00"), updated_by: actor.user.user_id });
+  aturan(KONTEN_KEY, Object.fromEntries(MODUL.filter((m) => m.mapel === "matematika" || m.id === "fisika-01-kinematika" || (m.mapel === "umum" && m.no <= 4)).map((m) => [m.id, "buka"])));
+  aturan(programKey(String(inti.Siswa![0]!.siswa_id)), ["akmil", "bintara-tni"]);
+  aturan(materiKey(String(inti.Siswa![0]!.siswa_id)), { terakhir: "fisika-01-kinematika", modul: { "matematika-01-bilangan": MODUL.find((m) => m.id === "matematika-01-bilangan")!.bagian.map((_, i) => i + 1), "fisika-01-kinematika": [1, 2, 3] } });
 
   // ---------------------------------------------------------------- Keuangan (catat manual)
   const start = `${addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7)}-01`;

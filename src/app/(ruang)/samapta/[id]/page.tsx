@@ -9,7 +9,7 @@ import { Delta, KlasStack, PosBars } from "@/components/samapta";
 import { PrintMenu, RankTable, type RankCell, type RankRowData } from "@/components/samapta-client";
 import { SamIcon } from "@/components/samapta-icon";
 import { Badge, Empty } from "@/components/ui";
-import { canManageSamapta, POS_INFO, TEST_STATUS_LABEL, type Klasifikasi } from "@/lib/core/samapta";
+import { canManageSamapta, MAKS_BLANGKO, POS_INFO, TEST_STATUS_LABEL, type Klasifikasi } from "@/lib/core/samapta";
 import { waHasilSamapta } from "@/lib/core/samapta-hasil";
 import { initials } from "@/lib/format";
 import { loadSamaptaTest, type SamaptaEntry } from "@/lib/server/samapta";
@@ -166,7 +166,7 @@ function ResultsPage({ data }: { data: Data }) {
               <SamIcon name="field" />
               Mode lapangan
             </Link>
-            <PrintMenu tesId={test.tes_id} students={students} defaultBlank={Math.min(40, Math.max(1, summary.peserta))} />
+            <PrintMenu tesId={test.tes_id} students={students} defaultBlank={Math.min(MAKS_BLANGKO, Math.max(1, summary.peserta))} />
             <a className="btn btn-secondary" href={`${base}/unduh`} download title="Satu berkas untuk semua peserta: nilai mentah dan nilai tiap materi, Garjas A, Garjas B, hasil akhir, klasifikasi, dan peringkat. Bisa dibuka di Excel atau Google Sheets.">
               <SamIcon name="table" />
               Unduh Excel (CSV)
