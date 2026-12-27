@@ -8,7 +8,8 @@ const nextConfig: NextConfig = {
     "/keuangan/laporan/*": ["src/lib/keuangan/assets/**/*"],
     // Tanda kurung siku berarti lain di pola ini, jadi [id] ditulis bintang.
     "/materi/*": ["materi-pdf/*.pdf"],
-    "/materi/*/baca": ["materi-pdf/*.pdf"],
+    "/baca/*": ["materi-pdf/*.pdf"],
+    "/baca/*/berkas": ["materi-pdf/*.pdf"],
     "/program": ["materi-pdf/*.pdf"],
   },
   async headers() {

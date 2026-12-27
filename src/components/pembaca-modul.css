@@ -1,0 +1,49 @@
+/* Pembaca modul di dalam web. Semua kelas berawalan pm-. */
+.pm { min-height: 100dvh; background: var(--surface-soft); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pm-atas { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line); background: var(--surface); }
+.pm-judul { flex: 1; min-width: 0; }
+.pm-judul small { display: block; font-size: 12px; color: var(--muted); }
+.pm-judul h1 { overflow: hidden; font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap; }
+.pm-tombol { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 13px; background: var(--surface-soft); color: var(--ink); font: 800 15px/1 var(--body); text-decoration: none; cursor: pointer; }
+.pm-tombol:hover:not(:disabled) { background: var(--primary-soft); }
+.pm-tombol:disabled { opacity: 0.4; cursor: default; }
+
+.pm-panggung { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 0 96px; overflow-x: clip; }
+.pm-panggung.is-besar { align-items: safe center; overflow-x: auto; }
+.pm-hal { flex: none; aspect-ratio: 595 / 842; background: #fff; box-shadow: 0 6px 24px -14px #0008; }
+.pm-hal canvas { display: block; width: 100%; height: 100%; }
+html[data-color-mode="dark"] .pm-hal canvas { filter: brightness(0.9); }
+.pm-tunggu { display: grid; gap: 14px; justify-items: center; padding: 12vh 24px; text-align: center; }
+.pm-tunggu img { width: 150px; height: 212px; object-fit: cover; border-radius: 12px; box-shadow: 0 14px 28px -16px #000a; }
+.pm-cetak { display: none; }
+
+.pm-bawah { position: fixed; inset: auto 0 0; z-index: 20; display: grid; justify-items: center; pointer-events: none; }
+.pm-bawah > * { width: min(100%, 720px); pointer-events: auto; }
+.pm-bawah > .stack { padding: 0 12px 8px; order: -1; }
+.pm-bawah > .stack .notice-success { display: none; }
+.pm-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border: solid var(--line); border-width: 1px 0 0; background: var(--surface); }
+.pm-isi { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; min-height: 48px; padding: 4px 8px; border: 0; border-radius: 13px; background: none; color: var(--ink); font: 500 14px/1.35 var(--body); text-align: left; cursor: pointer; }
+.pm-isi:hover { background: var(--surface-soft); }
+.pm-isi > span { min-width: 0; }
+.pm-isi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-isi small { display: block; font-size: 12.5px; color: var(--muted); }
+.pm-selesai { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 46px; padding: 0 15px; border: 0; border-radius: 99px; background: var(--rb-pekat, #b10f3a); color: #fff; font: 700 14px/1 var(--body); cursor: pointer; }
+html[data-color-mode="dark"] .pm-selesai { background: #c4224a; }
+.pm-selesai.is-ok, html[data-color-mode="dark"] .pm-selesai.is-ok { background: var(--success-soft); color: var(--success); }
+.pm-selesai .icon, .pm-isi .icon { flex: none; width: 20px; height: 20px; }
+.pm-daftar { max-height: min(62vh, 480px); overflow-y: auto; border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--surface); box-shadow: 0 -18px 40px -24px #0009; }
+.pm-daftar ol { margin: 0; padding: 10px; list-style: none; }
+.pm-daftar button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 13px; background: none; color: var(--ink); font: 600 15px/1.35 var(--body); text-align: left; cursor: pointer; }
+.pm-daftar button:hover, .pm-daftar [aria-current] { background: var(--primary-soft); }
+.pm-daftar b { min-width: 20px; color: var(--primary); }
+.pm-daftar span { flex: 1; }
+.pm-daftar .icon { color: var(--success); }
+
+@media (min-width: 760px) {
+  .pm-bar { border-width: 1px; border-bottom: 0; border-radius: 20px 20px 0 0; }
+  .pm-daftar + .pm-bar { border-radius: 0; }
+}
+@media print {
+  .pm-atas, .pm-panggung, .pm-bawah { display: none !important; }
+  .pm-cetak { display: block; padding: 40px; text-align: center; }
+}

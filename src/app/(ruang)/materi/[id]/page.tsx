@@ -57,10 +57,10 @@ export default async function ModulPage({ params }: { params: Params }) {
           <p className="muted">{modul.bagian.length} bagian dan {jumlahSoal(modul)} soal latihan dengan pembahasan.</p>
           <div className="rb-aksi">
             {boleh && adaPdf(modul.id) ? (
-              <a href={`/materi/${modul.id}/baca`} target="_blank" rel="noopener" className="btn">
+              <Link href={`/baca/${modul.id}`} prefetch={false} className="btn">
                 <Icon name="book" />
                 {persen ? "Lanjut membaca" : "Baca modul"}
-              </a>
+              </Link>
             ) : (
               <span className="rb-belum">{boleh ? "PDF modul ini belum diunggah" : "Belum dibuka"}</span>
             )}

@@ -30,6 +30,8 @@ export interface Modul {
   judul: string;
   /** Judul bagian dan satu kalimat isinya. */
   bagian: [string, string][];
+  /** Halaman PDF tempat setiap bagian mulai. */
+  halaman: number[];
 }
 
 /** Sampul yang mewakili satu mapel. */

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
+import { acak } from "../src/lib/core/acak";
 import { MODUL } from "../src/lib/core/modul-data";
 import {
   aturKonten, aturProgramSiswa, bacaKonten, bacaProgramSiswa, bacaProgresMateri, canBacaModul, cariModul, KONTEN_KEY, materiKey, modulLanjut, modulProgram, persenModul, pilihProgram, PROGRAM, PROGRAM_KEYS, programKey, tandaiBagian, WAJAH_MAPEL,
@@ -27,6 +28,16 @@ describe("ruang belajar", () => {
 
   it("PDF ke-59 modul tersedia", () => {
     for (const m of MODUL) assert.ok(existsSync(`materi-pdf/${m.id}.pdf`), m.id);
+  });
+
+  it("setiap bagian punya halaman awal yang berurutan, dan isi modul teracak bisa dikembalikan", () => {
+    for (const m of MODUL) {
+      assert.equal(m.halaman.length, m.bagian.length, m.id);
+      assert.ok(m.halaman.every((h, i) => h >= 1 && (i === 0 || h >= m.halaman[i - 1]!)), m.id);
+    }
+    const isi = Uint8Array.from({ length: 500 }, (_, i) => i % 256);
+    assert.notDeepEqual(acak(isi), isi);
+    assert.deepEqual(acak(acak(isi)), isi);
   });
 
   it("bawaan semua modul segera hadir; owner membuka satu modul atau satu mapel", async () => {
