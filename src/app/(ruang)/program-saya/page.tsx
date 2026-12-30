@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { Sampul } from "@/components/ruang-belajar";
 import { PageHead } from "@/components/ui";
-import { cariModul, modulProgram, PROGRAM, PROGRAM_KEYS } from "@/lib/core/ruang-belajar";
+import { cariModul, KELOMPOK, modulProgram, PROGRAM, PROGRAM_KEYS } from "@/lib/core/ruang-belajar";
 import { loadRuangBelajar } from "@/lib/server/ruang-belajar";
 import { requireActor } from "@/lib/server/session";
 
@@ -23,7 +23,7 @@ export default async function ProgramSayaPage() {
         description={baru ? "Modul, peraga, dan tryout akan mengikuti pilihanmu. Pilih dengan teliti: setelah ini, pindah program lewat pelatih." : program.length > 1 ? "Ketuk program yang ingin kamu buka sekarang." : "Ingin pindah atau menambah program? Minta pelatih mengubahnya."}
       />
       <ActionForm action={pilihProgramSaya} operationId={randomUUID()} className="rb-page">
-        {(["TNI", "Polri"] as const).map((kelompok) => {
+        {KELOMPOK.map((kelompok) => {
           const isi = daftar.filter((p) => PROGRAM[p].kelompok === kelompok);
           return isi.length ? (
             <section key={kelompok} className="rb-blok">

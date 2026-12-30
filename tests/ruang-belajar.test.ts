@@ -23,6 +23,8 @@ describe("ruang belajar", () => {
     const punya = (p: (typeof PROGRAM_KEYS)[number], id: string) => modulProgram(p).some((m) => m.id === id);
     assert.ok(punya("akpol", "umum-06-kepolisian") && !punya("akpol", "umum-07-pertahanan"));
     assert.ok(punya("akmil", "umum-07-pertahanan") && !punya("akmil", "umum-06-kepolisian"));
+    assert.ok(punya("unhan-s1", "umum-07-pertahanan") && !punya("unhan-s1", "umum-06-kepolisian"));
+    assert.equal(modulProgram("unhan-s1").length, 58, "semua modul kecuali Undang-Undang Kepolisian");
     assert.ok(punya("akmil", "fisika-01-kinematika") && !punya("akpol", "fisika-01-kinematika"));
   });
 

@@ -46,7 +46,7 @@ export async function buildSiswaUji(started: number, konten?: Row | null) {
     inti.Pengaturan = inti.Pengaturan!.filter((row) => row.key !== KONTEN_KEY);
     if (konten) inti.Pengaturan.push({ ...konten });
   }
-  // Siswa uji memegang keenam program supaya semuanya bisa dicoba bergantian.
+  // Siswa uji memegang semua program supaya semuanya bisa dicoba bergantian.
   inti.Pengaturan!.find((row) => row.key === programKey(String(student.siswa_id)))!.value = JSON.stringify(PROGRAM_KEYS);
 
   const audit = { created_at: now, updated_at: now, created_by: owner.user_id, updated_by: owner.user_id };

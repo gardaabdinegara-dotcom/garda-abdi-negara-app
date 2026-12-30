@@ -1,4 +1,4 @@
-// Ruang belajar per program: enam program, daftar modul, status buka, program siswa, dan bagian yang sudah dibaca.
+// Ruang belajar per program: tujuh program di tiga instansi, daftar modul, status buka, program siswa, dan bagian yang sudah dibaca.
 // Semuanya tersimpan di tab Pengaturan (kunci dan nilai), jadi tidak ada tab atau kolom baru di spreadsheet:
 // - `konten_belajar`          : modul yang dibuka atau disembunyikan. Yang tidak tercatat berarti "segera hadir".
 // - `program_siswa:<siswa_id>`: daftar program siswa, yang pertama sedang aktif.
@@ -47,13 +47,15 @@ export const WAJAH_MAPEL: Record<Mapel, string> = {
   biologi: "biologi-01-sel",
 };
 
-export const PROGRAM_KEYS = ["akmil", "bintara-tni", "tamtama-tni", "akpol", "bintara-polri", "tamtama-polri"] as const;
+export const PROGRAM_KEYS = ["akmil", "bintara-tni", "tamtama-tni", "akpol", "bintara-polri", "tamtama-polri", "unhan-s1"] as const;
 export type ProgramKey = (typeof PROGRAM_KEYS)[number];
+
+export const KELOMPOK = ["TNI", "Polri", "UNHAN"] as const;
 
 export interface ProgramBelajar {
   nama: string;
   ket: string;
-  kelompok: "TNI" | "Polri";
+  kelompok: (typeof KELOMPOK)[number];
   tingkat: "akademi" | "bintara" | "tamtama";
   mapel: readonly Mapel[];
   sampul: readonly [string, string, string];
@@ -70,13 +72,15 @@ export const PROGRAM: Record<ProgramKey, ProgramBelajar> = {
   akpol: { nama: "Akpol", ket: "Akademi Kepolisian", kelompok: "Polri", tingkat: "akademi", mapel: [...DASAR, "penalaran"], sampul: ["inggris-01-dasar", "penalaran-03-logika", "penalaran-04-gambar"] },
   "bintara-polri": { nama: "Bintara Polri", ket: "Persiapan seleksi Bintara", kelompok: "Polri", tingkat: "bintara", mapel: POLRI, sampul: ["inggris-02-tenses", "umum-06-kepolisian", "matematika-06-peluang"] },
   "tamtama-polri": { nama: "Tamtama Polri", ket: "Persiapan seleksi Tamtama", kelompok: "Polri", tingkat: "tamtama", mapel: POLRI, sampul: ["umum-02-sejarah", "kebangsaan-04-bhinneka", "matematika-03-aljabar"] },
+  // Mapel mengikuti syarat rapor per prodi di penerimaan.idu.ac.id (30 Des 2026). Isi TKD-nya belum ada di sumber resmi.
+  "unhan-s1": { nama: "UNHAN S1", ket: "Universitas Pertahanan RI", kelompok: "UNHAN", tingkat: "akademi", mapel: [...DASAR, "penalaran", "fisika", "kimia", "biologi"], sampul: ["biologi-01-sel", "kimia-04-larutan", "fisika-03-energi"] },
 };
 
 export const isProgram = (v: unknown): v is ProgramKey => (PROGRAM_KEYS as readonly unknown[]).includes(v);
 export const isMapel = (v: unknown): v is Mapel => typeof v === "string" && Object.hasOwn(MAPEL, v);
 
-/** Modul khusus satu lembaga: Undang-Undang Kepolisian untuk Polri, pertahanan negara untuk TNI. */
-const KHUSUS: Record<string, ProgramBelajar["kelompok"]> = { "umum-06-kepolisian": "Polri", "umum-07-pertahanan": "TNI" };
+/** Modul khusus instansi tertentu: Undang-Undang Kepolisian untuk Polri, pertahanan negara untuk TNI dan UNHAN. */
+const KHUSUS: Record<string, readonly ProgramBelajar["kelompok"][]> = { "umum-06-kepolisian": ["Polri"], "umum-07-pertahanan": ["TNI", "UNHAN"] };
 
 const BY_ID = new Map(MODUL.map((m) => [m.id, m]));
 export const cariModul = (id: string): Modul | null => BY_ID.get(id) ?? null;
@@ -86,7 +90,7 @@ export const sampulModul = (id: string) => `/brand/modul/${id}.webp`;
 export const modulProgram = (p: ProgramKey, mapel?: Mapel): Modul[] =>
   PROGRAM[p].mapel
     .filter((m) => !mapel || m === mapel)
-    .flatMap((m) => MODUL.filter((x) => x.mapel === m && (!KHUSUS[x.id] || KHUSUS[x.id] === PROGRAM[p].kelompok)));
+    .flatMap((m) => MODUL.filter((x) => x.mapel === m && (!KHUSUS[x.id] || KHUSUS[x.id]!.includes(PROGRAM[p].kelompok))));
 
 // ---------------------------------------------------------------- Status konten
 
