@@ -8,8 +8,8 @@ import { MODUL } from "../src/lib/core/modul-data";
 import { cariModul } from "../src/lib/core/ruang-belajar";
 
 describe("materi interaktif", () => {
-  it("setiap modul punya pelajaran, dan setiap pelajaran menunjuk bagian modul yang ada", () => {
-    for (const m of MODUL) assert.equal(interaktifModul(m.id).length, 1, m.id);
+  it("setiap modul selain Seleksi UNHAN punya pelajaran, dan setiap pelajaran menunjuk bagian modul yang ada", () => {
+    for (const m of MODUL) assert.equal(interaktifModul(m.id).length, m.mapel === "unhan" ? 0 : 1, m.id);
     assert.equal(new Set(INTERAKTIF.map((p) => p.id)).size, INTERAKTIF.length);
     for (const p of INTERAKTIF) {
       assert.match(p.id, /^[a-z0-9-]+$/);

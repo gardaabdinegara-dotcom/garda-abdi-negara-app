@@ -17,10 +17,11 @@ export default async function InteraktifPage({ searchParams }: { searchParams: P
   const [ruang, params] = await Promise.all([loadRuangBelajar(actor), searchParams]);
   const program = ruang.program[0];
   if (!pengelola && !program) redirect("/program-saya");
-  const mapel: readonly Mapel[] = pengelola ? (Object.keys(MAPEL) as Mapel[]) : PROGRAM[program!].mapel;
-  const pilih = isMapel(params.mapel) && mapel.includes(params.mapel) ? params.mapel : null;
   const semua = pengelola ? MODUL : modulProgram(program!).filter((m) => ruang.konten[m.id] !== "sembunyi");
   const kartu = semua.flatMap((modul) => interaktifModul(modul.id).map((p) => ({ p, modul, buka: pengelola || ruang.konten[modul.id] === "buka" })));
+  // Mapel tanpa peraga, seperti Seleksi UNHAN, tidak diberi tab.
+  const mapel = (pengelola ? (Object.keys(MAPEL) as Mapel[]) : PROGRAM[program!].mapel).filter((m) => kartu.some((k) => k.modul.mapel === m));
+  const pilih = isMapel(params.mapel) && mapel.includes(params.mapel) ? params.mapel : null;
   const tampil = kartu.filter((k) => !pilih || k.modul.mapel === pilih);
   return (
     <div className="page rb-page">

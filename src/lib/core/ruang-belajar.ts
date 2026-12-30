@@ -20,6 +20,7 @@ export const MAPEL = {
   fisika: "Fisika",
   kimia: "Kimia",
   biologi: "Biologi",
+  unhan: "Seleksi UNHAN",
 } as const;
 export type Mapel = keyof typeof MAPEL;
 
@@ -45,6 +46,7 @@ export const WAJAH_MAPEL: Record<Mapel, string> = {
   fisika: "fisika-03-energi",
   kimia: "kimia-04-larutan",
   biologi: "biologi-01-sel",
+  unhan: "unhan-01-panduan",
 };
 
 export const PROGRAM_KEYS = ["akmil", "bintara-tni", "tamtama-tni", "akpol", "bintara-polri", "tamtama-polri", "unhan-s1"] as const;
@@ -73,7 +75,7 @@ export const PROGRAM: Record<ProgramKey, ProgramBelajar> = {
   "bintara-polri": { nama: "Bintara Polri", ket: "Persiapan seleksi Bintara", kelompok: "Polri", tingkat: "bintara", mapel: POLRI, sampul: ["inggris-02-tenses", "umum-06-kepolisian", "matematika-06-peluang"] },
   "tamtama-polri": { nama: "Tamtama Polri", ket: "Persiapan seleksi Tamtama", kelompok: "Polri", tingkat: "tamtama", mapel: POLRI, sampul: ["umum-02-sejarah", "kebangsaan-04-bhinneka", "matematika-03-aljabar"] },
   // Mapel mengikuti syarat rapor per prodi di penerimaan.idu.ac.id (30 Des 2026). Isi TKD-nya belum ada di sumber resmi.
-  "unhan-s1": { nama: "UNHAN S1", ket: "Universitas Pertahanan RI", kelompok: "UNHAN", tingkat: "akademi", mapel: [...DASAR, "penalaran", "fisika", "kimia", "biologi"], sampul: ["biologi-01-sel", "kimia-04-larutan", "fisika-03-energi"] },
+  "unhan-s1": { nama: "UNHAN S1", ket: "Universitas Pertahanan RI", kelompok: "UNHAN", tingkat: "akademi", mapel: ["unhan", ...DASAR, "penalaran", "fisika", "kimia", "biologi"], sampul: ["unhan-01-panduan", "unhan-09-mental-ideologi", "unhan-11-kesamaptaan"] },
 };
 
 export const isProgram = (v: unknown): v is ProgramKey => (PROGRAM_KEYS as readonly unknown[]).includes(v);
@@ -84,8 +86,10 @@ const KHUSUS: Record<string, readonly ProgramBelajar["kelompok"][]> = { "umum-06
 
 const BY_ID = new Map(MODUL.map((m) => [m.id, m]));
 export const cariModul = (id: string): Modul | null => BY_ID.get(id) ?? null;
+/** Modul UNHAN punya jumlah soal sendiri-sendiri, urut dari modul 1. */
+const SOAL_UNHAN = [25, 25, 25, 30, 25, 20, 30, 25, 25, 12, 15];
 /** Banyak soal latihan di akhir PDF modul. */
-export const jumlahSoal = (m: Modul) => (m.mapel === "penalaran" || m.id === "matematika-01-bilangan" ? 30 : 25);
+export const jumlahSoal = (m: Modul) => (m.mapel === "unhan" ? SOAL_UNHAN[m.no - 1]! : m.mapel === "penalaran" || m.id === "matematika-01-bilangan" ? 30 : 25);
 export const sampulModul = (id: string) => `/brand/modul/${id}.webp`;
 export const modulProgram = (p: ProgramKey, mapel?: Mapel): Modul[] =>
   PROGRAM[p].mapel

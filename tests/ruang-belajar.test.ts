@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { acak } from "../src/lib/core/acak";
 import { MODUL } from "../src/lib/core/modul-data";
 import {
-  aturKonten, aturProgramSiswa, bacaKonten, bacaProgramSiswa, bacaProgresMateri, canBacaModul, cariModul, KONTEN_KEY, materiKey, modulLanjut, modulProgram, persenModul, pilihProgram, PROGRAM, PROGRAM_KEYS, programKey, tandaiBagian, WAJAH_MAPEL,
+  aturKonten, aturProgramSiswa, bacaKonten, bacaProgramSiswa, bacaProgresMateri, canBacaModul, cariModul, jumlahSoal, KONTEN_KEY, materiKey, modulLanjut, modulProgram, persenModul, pilihProgram, PROGRAM, PROGRAM_KEYS, programKey, tandaiBagian, WAJAH_MAPEL,
 } from "../src/lib/core/ruang-belajar";
 import { actor, ctx, emptyTables, link } from "./helpers";
 
@@ -14,9 +14,9 @@ const siswa = (id = "SIS_1") => actor("SISWA", { links: [link("SISWA", { siswa_i
 const BIL = "matematika-01-bilangan";
 
 describe("ruang belajar", () => {
-  it("59 modul unik, sampulnya ada, dan setiap program punya modul di semua mapelnya", () => {
-    assert.equal(MODUL.length, 59);
-    assert.equal(new Set(MODUL.map((m) => m.id)).size, 59);
+  it("70 modul unik, sampulnya ada, dan setiap program punya modul di semua mapelnya", () => {
+    assert.equal(MODUL.length, 70);
+    assert.equal(new Set(MODUL.map((m) => m.id)).size, 70);
     for (const m of MODUL) assert.ok(existsSync(`public/brand/modul/${m.id}.webp`), m.id);
     for (const id of [...Object.values(WAJAH_MAPEL), ...PROGRAM_KEYS.flatMap((p) => PROGRAM[p].sampul)]) assert.ok(cariModul(id), id);
     for (const p of PROGRAM_KEYS) for (const mapel of PROGRAM[p].mapel) assert.ok(modulProgram(p, mapel).length, `${p} ${mapel}`);
@@ -24,11 +24,13 @@ describe("ruang belajar", () => {
     assert.ok(punya("akpol", "umum-06-kepolisian") && !punya("akpol", "umum-07-pertahanan"));
     assert.ok(punya("akmil", "umum-07-pertahanan") && !punya("akmil", "umum-06-kepolisian"));
     assert.ok(punya("unhan-s1", "umum-07-pertahanan") && !punya("unhan-s1", "umum-06-kepolisian"));
-    assert.equal(modulProgram("unhan-s1").length, 58, "semua modul kecuali Undang-Undang Kepolisian");
+    assert.equal(modulProgram("unhan-s1").length, 69, "semua modul kecuali Undang-Undang Kepolisian");
+    for (const p of PROGRAM_KEYS) assert.equal(punya(p, "unhan-01-panduan"), p === "unhan-s1", p);
+    for (const m of MODUL) assert.ok(jumlahSoal(m) >= 12, m.id);
     assert.ok(punya("akmil", "fisika-01-kinematika") && !punya("akpol", "fisika-01-kinematika"));
   });
 
-  it("PDF ke-59 modul tersedia", () => {
+  it("PDF ke-70 modul tersedia", () => {
     for (const m of MODUL) assert.ok(existsSync(`materi-pdf/${m.id}.pdf`), m.id);
   });
 
