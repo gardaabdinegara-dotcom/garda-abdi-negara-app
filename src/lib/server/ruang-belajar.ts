@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { bacaKonten, bacaProgramSiswa, bacaProgresMateri, canBacaModul, cariModul, type ProgramKey, type ProgresMateri, type StatusKonten } from "../core/ruang-belajar";
+import { bacaKonten, bacaProgramSiswa, bacaProgresMateri, canAturKonten, canBacaModul, cariModul, modulProgram, type ProgramKey, type ProgresMateri, type StatusKonten } from "../core/ruang-belajar";
+import { bacaJawabanDengar, hasilDengar, paketDengar, type HasilDengar, type JawabanDengar } from "../core/dengar";
 import { cariInteraktif } from "../core/interaktif";
 import { ownStudentIds } from "../core/permissions";
 import { toStudent, type Actor } from "../core/types";
@@ -38,6 +39,23 @@ export async function loadKontenOwner() {
     .sort((a, b) => a.nama.localeCompare(b.nama, "id"))
     .map((s) => ({ siswa_id: s.siswa_id, nama: s.nama, kode: s.kode_siswa, program: bacaProgramSiswa(t, s.siswa_id) }));
   return { konten: bacaKonten(t), siswa };
+}
+
+/** Jawaban menyimak milik siswa yang masuk; kosong untuk owner dan admin. */
+export async function loadJawabanDengar(actor: Actor, modulId: string): Promise<JawabanDengar> {
+  const id = actor.user.peran === "SISWA" ? ownStudentIds(actor)[0] : undefined;
+  return id ? bacaJawabanDengar(await bacaPengaturan(), id, modulId) : {};
+}
+
+/** Nilai menyimak siswa aktif yang programnya memuat modul ini, untuk owner dan admin. */
+export async function loadHasilDengar(actor: Actor, modulId: string): Promise<{ siswa_id: string; nama: string; hasil: HasilDengar }[]> {
+  const paket = paketDengar(modulId);
+  if (!paket || !canAturKonten(actor)) return [];
+  const { siswa } = await loadKontenOwner();
+  const t = await bacaPengaturan();
+  return siswa
+    .filter((s) => s.program.some((p) => modulProgram(p).some((m) => m.id === modulId)))
+    .map((s) => ({ siswa_id: s.siswa_id, nama: s.nama, hasil: hasilDengar(paket, bacaJawabanDengar(t, s.siswa_id, modulId)) }));
 }
 
 // Berkasnya hanya dibungkus ke halaman yang memakainya (outputFileTracingIncludes di next.config.ts).

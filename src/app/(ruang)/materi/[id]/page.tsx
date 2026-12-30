@@ -7,9 +7,10 @@ import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { Batang, Sampul, Segera } from "@/components/ruang-belajar";
 import { SiapkanPembaca } from "@/components/siapkan-pembaca";
+import { paketDengar } from "@/lib/core/dengar";
 import { interaktifModul } from "@/lib/core/interaktif";
 import { canAturKonten, cariModul, jumlahSoal, MAPEL, modulProgram, persenModul } from "@/lib/core/ruang-belajar";
-import { adaPdf, bolehBaca, loadRuangBelajar } from "@/lib/server/ruang-belajar";
+import { adaPdf, bolehBaca, loadHasilDengar, loadRuangBelajar } from "@/lib/server/ruang-belajar";
 import { requireActor } from "@/lib/server/session";
 
 type Params = Promise<{ id: string }>;
@@ -29,6 +30,8 @@ export default async function ModulPage({ params }: { params: Params }) {
   const selesai = new Set(ruang.progres.modul[modul.id] ?? []);
   const persen = persenModul(modul, ruang.progres);
   const siswa = actor.user.peran === "SISWA" && boleh;
+  const dengar = boleh && paketDengar(modul.id) !== null;
+  const nilai = dengar && pengelola ? await loadHasilDengar(actor, modul.id) : [];
   const isi = modul.bagian.map(([judul, teks], i) => (
     <li key={judul}>
       <span className="n">{i + 1}</span>
@@ -69,6 +72,12 @@ export default async function ModulPage({ params }: { params: Params }) {
             ) : (
               <span className="rb-belum">{boleh ? "PDF modul ini belum diunggah" : "Belum dibuka"}</span>
             )}
+            {dengar ? (
+              <Link href={`/materi/${modul.id}/dengarkan`} prefetch={false} className="btn btn-secondary">
+                <Icon name="dengar" />
+                Dengarkan
+              </Link>
+            ) : null}
             {boleh
               ? interaktifModul(modul.id).map((p) => (
                   <a key={p.id} href={`/interaktif/${p.id}`} className="btn btn-secondary">
@@ -91,6 +100,25 @@ export default async function ModulPage({ params }: { params: Params }) {
           ) : (
             <ol className="rb-bagian">{isi}</ol>
           )}
+          {dengar && pengelola ? (
+            <section className="rb-nilai">
+              <h2>Nilai latihan menyimak</h2>
+              <p className="muted">{nilai.length ? "Siswa yang programnya memuat modul ini. Yang dihitung jawaban terakhir." : "Belum ada siswa di program ini."}</p>
+              <ul className="rb-siswa">
+                {nilai.map((s) => (
+                  <li key={s.siswa_id}>
+                    <Link href={`/siswa/${s.siswa_id}`} prefetch={false}>
+                      <span>
+                        <b>{s.nama}</b>
+                        <small>{s.hasil.dikerjakan ? `${s.hasil.dikerjakan} dari ${s.hasil.total} soal dikerjakan` : "Belum mulai"}</small>
+                      </span>
+                      {s.hasil.dikerjakan ? <b>{s.hasil.benar} benar</b> : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       </section>
     </div>

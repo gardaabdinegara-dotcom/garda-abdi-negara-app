@@ -3,6 +3,7 @@
 // - `konten_belajar`          : modul yang dibuka atau disembunyikan. Yang tidak tercatat berarti "segera hadir".
 // - `program_siswa:<siswa_id>`: daftar program siswa, yang pertama sedang aktif.
 // - `materi_siswa:<siswa_id>` : bagian modul yang sudah ditandai selesai.
+// - `dengar_siswa:<siswa_id>` : jawaban latihan menyimak (lihat dengar.ts).
 import type { OperationContext, OperationOutcome } from "../data/coordinator";
 import { AppError, type Tables } from "../data/types";
 import { MODUL } from "./modul-data";
@@ -106,7 +107,7 @@ export const KONTEN_KEY = "konten_belajar";
 export const programKey = (siswaId: string) => `program_siswa:${siswaId}`;
 export const materiKey = (siswaId: string) => `materi_siswa:${siswaId}`;
 
-function bacaJson(t: Tables, key: string): unknown {
+export function bacaJson(t: Tables, key: string): unknown {
   const text = String((t.Pengaturan ?? []).find((row) => row.key === key)?.value ?? "").trim();
   if (!text) return null;
   try {
@@ -116,7 +117,7 @@ function bacaJson(t: Tables, key: string): unknown {
   }
 }
 
-const objek = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+export const objek = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
 /** Status setiap modul. Tidak tercatat atau rusak = segera hadir, supaya tidak ada yang terbuka tanpa sengaja. */
 export function bacaKonten(t: Tables): StatusKonten {
@@ -169,7 +170,7 @@ export function canBacaModul(t: Tables, actor: Actor, modulId: string): boolean 
   return ownStudentIds(actor).some((id) => bacaProgramSiswa(t, id).some((p) => modulProgram(p).some((m) => m.id === modulId)));
 }
 
-function tulis(t: Tables, key: string, value: unknown, message: string, ctx: OperationContext): OperationOutcome {
+export function tulis(t: Tables, key: string, value: unknown, message: string, ctx: OperationContext): OperationOutcome {
   const list = rows(t, "Pengaturan");
   const index = list.findIndex((row) => row.key === key);
   const before = index >= 0 ? list[index]! : null;

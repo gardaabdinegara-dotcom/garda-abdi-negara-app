@@ -71,6 +71,8 @@ html[data-color-mode="dark"] { --rb-pekat: #c4224a; }
 .rb-bagian li > .n { font-size: 17px; font-weight: 800; color: var(--primary); }
 .rb-bagian b { display: block; }
 .rb-bagian small { display: block; font-size: 13.5px; color: var(--muted); }
+.rb-nilai { margin-top: 30px; }
+.rb-nilai .rb-siswa { margin-top: 10px; }
 .rb-cek { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: transparent; cursor: pointer; }
 .rb-cek:hover { border-color: var(--success); }
 .rb-cek.is-ok { border-color: var(--success); background: var(--success); color: var(--surface); }

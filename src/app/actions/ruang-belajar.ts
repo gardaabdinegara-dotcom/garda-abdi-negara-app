@@ -3,6 +3,7 @@
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
+import { simpanJawabanDengar } from "@/lib/core/dengar";
 import { aturKonten, aturProgramSiswa, pilihProgram, tandaiBagian } from "@/lib/core/ruang-belajar";
 import { failure, mutate, success } from "@/lib/server/mutate";
 import { requireActor } from "@/lib/server/session";
@@ -54,6 +55,18 @@ export async function tandaiBagianModul(_prev: ActionState, formData: FormData):
     const input = { modul: String(formData.get("modul") ?? ""), bagian: Number(nomor), selesai: selesai === "1" };
     const result = await mutate(actor, { formData, action: "tandaiBagianModul", fingerprint: input, tables: ["Pengaturan"], apply: (t, ctx) => tandaiBagian(t, input, ctx, actor) });
     refresh();
+    return success(result.outcome.message);
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** Siswa selesai mengecek satu naskah menyimak. Jawaban dikirim sebagai urutan pilihan, misalnya "3,0". */
+export async function simpanDengar(formData: FormData): Promise<ActionState> {
+  const actor = await requireActor({ roles: ["SISWA"] });
+  try {
+    const input = { modul: String(formData.get("modul") ?? ""), nomor: String(formData.get("nomor") ?? ""), jawaban: String(formData.get("jawaban") ?? "").split(",").map((x) => (x ? Number(x) : Number.NaN)) };
+    const result = await mutate(actor, { formData, action: "simpanDengar", fingerprint: input, tables: ["Pengaturan"], apply: (t, ctx) => simpanJawabanDengar(t, input, ctx, actor) });
     return success(result.outcome.message);
   } catch (error) {
     return failure(error);
